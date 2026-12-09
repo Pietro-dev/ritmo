@@ -28,6 +28,7 @@ public class AuditoriaController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
             @RequestParam(defaultValue = "0") int page,
             Model model,
+            // usar security utils para buscar usuário logado
             Authentication authentication
     ) {
         model.addAttribute(
@@ -40,6 +41,7 @@ public class AuditoriaController {
         model.addAttribute("fim", fim);
         model.addAttribute("paginaAtiva", "auditorias");
 
+        // inserir lógica no service
         auditoriaService.registrar(authentication.getName(), AcaoAuditoria.CONSULTAR_AUDITORIAS, "Administrador consultou os registros de auditoria");
 
         return "admin/auditorias";

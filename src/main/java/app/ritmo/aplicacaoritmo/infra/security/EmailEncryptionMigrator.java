@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-@Order(0)
+@Order(0) // define a prioridade entre os runners. Quanto menor, maior a prioridade
 @RequiredArgsConstructor
+// por implementar o applicationRunner, durante a inicialização, seu metodo run será chamado
 public class EmailEncryptionMigrator implements ApplicationRunner {
     private final JdbcTemplate jdbcTemplate;
     private final EmailEncryptionConverter converter = new EmailEncryptionConverter();

@@ -23,11 +23,7 @@ public class LoginFalhouHandler implements AuthenticationFailureHandler {
     private final Clock clock;
 
     @Override
-    public void onAuthenticationFailure(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            AuthenticationException exception
-    ) throws IOException, ServletException {
+    public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) throws IOException, ServletException {
         String email = request.getParameter("email");
         if (email != null) {
             usuarioRepository.findByEmail(email).ifPresent(usuario -> {

@@ -26,12 +26,13 @@ public class SecurityConfig {
     private final LogoutBemSucedidoHandler logoutBemSucedidoHandler;
     private final UsuarioSessionStatusFilter usuarioSessionStatusFilter;
 
-    // bean de criptografia, disponível para toda a aplicação
+    // bean para gerar bcrypt com salt da senha, disponível para toda a aplicação
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // cadeia de filtros de segurança da aplicação
     @Bean public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(
@@ -44,27 +45,25 @@ public class SecurityConfig {
                         "/termos-de-uso",
                         "/politica-de-privacidade"
                 ).permitAll()
-                .requestMatchers("/admin/**").hasAuthority(Role.ROLE_ADMIN.name())
+                .requestMatchers("/admin/**").hasAuthority(Role.ROLE_ADMIN.name()) // bloqueia algumas rotas para usuários não admin
                 .anyRequest()
-                .authenticated()
+                .authenticated() // rotas fora das regras anteriores exigem autenticação
                 )
                 .addFilterBefore(
-                        usuarioSessionStatusFilter,
+                        usuarioSessionStatusFilter, // verifica se a conta está inativa
                         UsernamePasswordAuthenticationFilter.class
                 )
-                .formLogin(form -> form
+                .formLogin(form -> form // configura login por formulário
                         .loginPage("/login")
-                        .usernameParameter("email")
-                        // adicao do handler de login na sequencia de filtros de segurança
-                        .successHandler(loginBemSucedidoHandler)
-                        .failureHandler(loginFalhouHandler)
+                        .usernameParameter("email") // campo identificador de login
+                        .successHandler(loginBemSucedidoHandler) // adicao do handler de login na sequencia de filtros de segurança
+                        .failureHandler(loginFalhouHandler) // handler para login mal sucedido
                         .permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        // adicao do handler de logout na sequencia de filtros de segurança
-                        .logoutSuccessHandler(logoutBemSucedidoHandler)
-                        .invalidateHttpSession(true)
+                        .logoutSuccessHandler(logoutBemSucedidoHandler) // adicao do handler de logout na sequencia de filtros de segurança
+                        .invalidateHttpSession(true) // remove sessão do servidor
                         .deleteCookies("JSESSIONID")
                         .permitAll()
                 );

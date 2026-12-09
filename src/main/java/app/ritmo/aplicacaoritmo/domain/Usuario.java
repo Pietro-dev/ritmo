@@ -37,8 +37,7 @@ public class Usuario {
     private StatusCadastro status;
 
     @Column(nullable = false)
-    private LocalDateTime dataCadastro =
-            ZonedDateTime.now(ClockConfig.ZONA_BRASIL).toLocalDateTime();
+    private LocalDateTime dataCadastro = ZonedDateTime.now(ClockConfig.ZONA_BRASIL).toLocalDateTime();
 
     @Column(nullable = false)
     private LocalDateTime termoAceitoEm;

@@ -39,9 +39,7 @@ public class DashboardService {
 
         long faceis = porDisciplina.stream().mapToLong(DesempenhoDashboardDTO::faceis).sum();
         long dificeis = porDisciplina.stream().mapToLong(DesempenhoDashboardDTO::dificeis).sum();
-        long naoLembrei = porDisciplina.stream()
-                .mapToLong(DesempenhoDashboardDTO::naoLembrei)
-                .sum();
+        long naoLembrei = porDisciplina.stream().mapToLong(DesempenhoDashboardDTO::naoLembrei).sum();
         long revisoesPendentes = revisaoRepository.countByUsuario_IdAndConcluidaEmIsNull(usuarioId);
         long revisoesDisponiveis = revisaoRepository
                 .countByUsuario_IdAndConcluidaEmIsNullAndSessaoRevisaoIsNullAndAgendadaParaLessThanEqual(

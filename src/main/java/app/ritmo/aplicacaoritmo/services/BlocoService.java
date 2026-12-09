@@ -42,6 +42,7 @@ public class BlocoService {
         }
 
         // proibindo a seleção de mais de um tópico em um mesmo bloco
+        // hashSet não permite armazenar valores duplicados
         if (new HashSet<>(topicoIds).size() != topicoIds.size()) {
             throw new NegocioException("O mesmo tópico não pode ser selecionado mais de uma vez.");
         }

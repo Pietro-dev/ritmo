@@ -101,8 +101,7 @@ public class DisciplinaService {
         topicoRepository.deleteAll(topicos);
         repository.delete(disciplina);
         
-        auditoriaService.registrar(usuario.getEmail(),AcaoAuditoria.EXCLUIR_DISCIPLINA,"Excluiu a disciplina: " + disciplina.getNome()
-        );
+        auditoriaService.registrar(usuario.getEmail(),AcaoAuditoria.EXCLUIR_DISCIPLINA,"Excluiu a disciplina: " + disciplina.getNome());
     }
 
     private Disciplina buscarEntidadeDoUsuario(Long id, Long usuarioId) {

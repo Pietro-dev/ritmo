@@ -2,9 +2,11 @@
 spring:
   application:
     name: ritmo
+    # biblioteca que converte json em dados java e vice versa
   jackson:
     time-zone: America/Sao_Paulo
   mvc:
+    # permite que formulários usem os métodos put e delete, e não somente get e post
     hiddenmethod:
       filter:
         enabled: true
@@ -14,6 +16,7 @@ spring:
 
   thymeleaf:
     prefix: classpath:/templates/
+    # controllers não precisam retornar "page.html" o sufixo .html é inserido automaticamente
     suffix: .html
     mode: HTML
     encoding: UTF-8
@@ -44,13 +47,17 @@ spring:
     username: ${DEV_DB_USERNAME}
     password: ${DEV_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  # configura o uso do jpa, que mapeia objetos java em tabelas
   jpa:
     hibernate:
+      #verifica se as tabelas existentes representam a aplicação corretamente
       ddl-auto: validate
+    # não mostra comandos sql no console
     show-sql: false
     properties:
       hibernate:
         format_sql: true
+  # desabilita os caches para não mostrar páginas desatualizadas em dev
   thymeleaf:
     cache: false
 

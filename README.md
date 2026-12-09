@@ -138,3 +138,24 @@ O relatório JaCoCo é gerado em `target\site\jacoco\index.html`. Confira a colu
 ## Perfil de produção
 
 Ative explicitamente `SPRING_PROFILES_ACTIVE=prod` e configure `PROD_DATASOURCE_URL`, `PROD_DATASOURCE_USERNAME`, `PROD_DATASOURCE_PASSWORD` e `APP_ADMIN_PROD_SENHA` no ambiente de implantação. O perfil de produção valida o schema por Hibernate e usa as migrations Flyway; os segredos não devem ser incluídos no repositório.
+
+
+
+# Estudo
+1.
+Java inicia o programa. O método main em RitmoApplication chama o Spring Boot. A aplicação lê as configurações de application.yaml e as variáveis de ambiente — por padrão, usa o perfil dev.
+2.
+Spring prepara as peças da aplicação. Ele encontra e configura controllers, services, repositories, segurança, templates e outras classes. Também configura o acesso ao PostgreSQL e prepara o servidor web integrado para receber requisições.
+3.
+A aplicação conecta ao banco. Se o PostgreSQL não estiver acessível ou as configurações de conexão estiverem incorretas, a inicialização pode falhar antes de o site estar disponível.
+4.
+Flyway prepara o schema. Ele verifica e aplica as migrations necessárias, que criam ou atualizam as tabelas. Depois, o Hibernate confere se as entidades Java correspondem ao schema. No Ritmo, ddl-auto: validate faz essa verificação; não é ele quem atualiza as tabelas.
+5.
+São executadas tarefas de inicialização. Primeiro, EmailEncryptionMigrator verifica e migra e-mails existentes de usuários e auditorias para o formato criptografado, calculando hashes quando necessário. Depois, DataInitializer procura a conta administrativa configurada e a cria se ainda não existir. Para gravar o e-mail criptografado, o conversor depende de EMAIL_ENCRYPTION_KEY.
+6.
+Segurança e tarefas agendadas ficam preparadas. A aplicação configura login, permissões e BCrypt para senhas. Com o agendamento habilitado, registra tarefas como a reativação de contas temporariamente inativas a cada 15 minutos e a limpeza de auditorias às 03:00. Elas não são ações feitas pela pessoa usuária.
+7.
+A aplicação fica pronta para receber pedidos. O servidor passa a aguardar requisições do navegador. Ainda não há uma conta de estudante: ela só será criada quando alguém completar o cadastro.
+
+# Rever
+EmailencryptionConverter.java

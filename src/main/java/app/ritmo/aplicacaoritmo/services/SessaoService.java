@@ -47,7 +47,6 @@ public class SessaoService {
     private final RevisaoService revisaoService;
     private final AuditoriaService auditoriaService;
     private final Clock clock;
-
     @Transactional
     public Page<SessaoResumoDTO> listarDoUsuarioLogado(Pageable pageable) {
         Usuario usuario = securityUtils.getUsuarioLogado();

@@ -205,11 +205,14 @@ public class RevisaoService {
                 .stream()
                 .filter(item -> item.getTopicoIdSnapshot() != null)
                 .collect(Collectors.toMap(
+                        // os itens da sessão são agrupados por tópicos
+                        // o map elimina a duplicidade de tópicos, une todos os itens de um mesmo tópico
                         ItemSessao::getTopicoIdSnapshot,
                         Function.identity(),
                         (primeiro, ignorado) -> primeiro
                 ));
 
+        // cria revisões para todos os tópicos estudados
         List<RevisaoObrigatoria> revisoes = topicosEstudados.values().stream()
                 .map(item -> new RevisaoObrigatoria(
                         sessao.getUsuario(),

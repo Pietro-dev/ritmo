@@ -91,8 +91,7 @@ public class PerguntaService {
 
         perguntaRepository.delete(pergunta);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.EXCLUIR_PERGUNTA, "Excluiu uma pergunta do tópico: " + nomeTopico
-        );
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.EXCLUIR_PERGUNTA, "Excluiu uma pergunta do tópico: " + nomeTopico);
     }
 
     /*
