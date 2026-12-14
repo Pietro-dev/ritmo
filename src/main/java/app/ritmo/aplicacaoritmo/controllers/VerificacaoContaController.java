@@ -1,0 +1,77 @@
+package app.ritmo.aplicacaoritmo.controllers;
+
+import app.ritmo.aplicacaoritmo.dto.RedefinirSenhaDTO;
+import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.services.VerificacaoContaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequiredArgsConstructor
+public class VerificacaoContaController {
+    private final VerificacaoContaService verificacaoService;
+
+    @GetMapping("/confirmar-email")
+    public String exibirConfirmacao(@RequestParam String token, Model model) {
+        model.addAttribute("token", token);
+        return "confirmar-email";
+    }
+
+    @PostMapping("/confirmar-email")
+    public String confirmarEmail(@RequestParam String token, Model model) {
+        try {
+            verificacaoService.confirmarEmail(token);
+            model.addAttribute("confirmado", true);
+        } catch (NegocioException ex) {
+            model.addAttribute("erro", ex.getMessage());
+        }
+        return "confirmar-email";
+    }
+
+    @GetMapping("/recuperar-senha")
+    public String formularioRecuperacao() {
+        return "recuperar-senha";
+    }
+
+    @PostMapping("/recuperar-senha")
+    public String solicitarRecuperacao(@RequestParam(required = false) String email, Model model) {
+        verificacaoService.solicitarRecuperacao(email);
+        model.addAttribute("solicitacaoRecebida", true);
+        return "recuperar-senha";
+    }
+
+    @GetMapping("/redefinir-senha")
+    public String formularioRedefinicao(
+            @RequestParam String token,
+            Model model
+    ) {
+        model.addAttribute("redefinirSenhaDTO", new RedefinirSenhaDTO(token, "", ""));
+        return "redefinir-senha";
+    }
+
+    @PostMapping("/redefinir-senha")
+    public String redefinirSenha(
+            @Valid @ModelAttribute("redefinirSenhaDTO") RedefinirSenhaDTO dto,
+            BindingResult result,
+            Model model
+    ) {
+        if (result.hasErrors()) {
+            return "redefinir-senha";
+        }
+        try {
+            verificacaoService.redefinirSenha(dto);
+            model.addAttribute("redefinida", true);
+            return "redefinir-senha";
+        } catch (NegocioException ex) {
+            model.addAttribute("erro", ex.getMessage());
+            return "redefinir-senha";
+        }
+    }
+}

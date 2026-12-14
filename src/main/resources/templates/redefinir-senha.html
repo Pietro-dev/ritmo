@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/auth :: head('Nova senha')}"></head>
+<body class="auth-page">
+<div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+        <aside th:replace="~{fragments/auth :: aside}"></aside>
+
+        <main class="col-lg-7 auth-main d-flex align-items-center justify-content-center p-4">
+            <div class="row w-100 justify-content-center">
+                <div class="col-12 col-md-8 col-lg-10 col-xl-8">
+                    <h1 class="fw-bold mb-1">Escolher nova senha</h1>
+                    <p class="text-secondary mb-4" th:unless="${redefinida}">Crie uma senha forte para a sua conta.</p>
+
+                    <div th:if="${redefinida}" class="alert ritmo-alert-sucesso" role="status">Senha alterada. Você já pode entrar.</div>
+                    <div th:if="${erro}" class="alert ritmo-alert-erro" role="alert" th:text="${erro}"></div>
+
+                    <form th:if="${redefinida != true}" th:action="@{/redefinir-senha}" th:object="${redefinirSenhaDTO}"
+                          method="post" novalidate>
+                        <input type="hidden" th:field="*{token}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="senha">Nova senha</label>
+                            <input type="password" id="senha" th:field="*{senha}" class="form-control form-control-lg"
+                                   th:errorclass="is-invalid" autocomplete="new-password" required autofocus>
+                            <div class="invalid-feedback" th:errors="*{senha}"></div>
+                            <div class="form-text">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="confirmarSenha">Confirme a nova senha</label>
+                            <input type="password" id="confirmarSenha" th:field="*{confirmarSenha}"
+                                   class="form-control form-control-lg" th:errorclass="is-invalid"
+                                   autocomplete="new-password" required>
+                            <div class="invalid-feedback" th:errors="*{confirmarSenha}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-ritmo-primary btn-lg w-100">Redefinir senha</button>
+                    </form>
+
+                    <p class="text-secondary mt-4 mb-0"><a class="fw-semibold" th:href="@{/login}">Ir para o login</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

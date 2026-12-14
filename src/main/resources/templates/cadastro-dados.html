@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/auth :: head('Criar conta')}"></head>
+<body class="auth-page">
+<div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+        <aside th:replace="~{fragments/auth :: aside}"></aside>
+
+        <main class="col-lg-7 auth-main d-flex align-items-center justify-content-center p-4">
+            <div class="row w-100 justify-content-center">
+                <div class="col-12 col-md-8 col-lg-10 col-xl-8">
+                    <h1 class="fw-bold mb-1">Criar conta</h1>
+                    <p class="text-secondary mb-4">Preencha apenas o necessário para criar a conta.</p>
+
+                    <div class="alert ritmo-alert-info" role="status" th:if="${menorIdentificado}">
+                        <strong>Você tem menos de 12 anos.</strong>
+                        Para finalizar o cadastro, é necessário o consentimento de um responsável legal.
+                        Informe abaixo o e-mail dele: enviaremos um pedido de autorização e a conta só será
+                        criada depois que ele aceitar.
+                    </div>
+                    <form th:action="@{/cadastro/dados}" th:object="${usuarioInputDTO}" method="post" novalidate>
+                        <div class="alert ritmo-alert-erro" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                            <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="nome">Nome</label>
+                            <input type="text" id="nome" th:field="*{nome}" class="form-control form-control-lg"
+                                   th:errorclass="is-invalid" maxlength="150" autocomplete="nickname" required autofocus>
+                            <div class="invalid-feedback" th:errors="*{nome}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="email">Seu e-mail</label>
+                            <input type="email" id="email" th:field="*{email}" class="form-control form-control-lg"
+                                   th:errorclass="is-invalid" autocomplete="email" required>
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="mb-3" th:if="${menorIdentificado}">
+                            <label class="form-label fw-semibold" for="emailResponsavel">E-mail do responsável legal</label>
+                            <input type="email" id="emailResponsavel" th:field="*{emailResponsavel}"
+                                   class="form-control form-control-lg" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{emailResponsavel}"></div>
+                            <div class="form-text">Use um e-mail diferente do seu. O endereço é usado apenas para enviar o pedido de autorização e não fica armazenado.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="senha">Senha</label>
+                            <div class="input-group input-group-lg has-validation">
+                                <input type="password" id="senha" th:field="*{senha}" class="form-control"
+                                       th:errorclass="is-invalid" autocomplete="new-password" required>
+                                <button type="button" class="btn btn-outline-secondary" data-alternar-senha aria-controls="senha">Mostrar</button>
+                                <div class="invalid-feedback" th:errors="*{senha}"></div>
+                            </div>
+                            <div class="form-text">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</div>
+                        </div>
+                        <input type="hidden" name="aceitouTermo" value="false" th:if="${menorIdentificado}">
+                        <div class="form-check mb-4" th:unless="${menorIdentificado}">
+                            <input type="checkbox" id="aceitouTermo" th:field="*{aceitouTermo}" class="form-check-input"
+                                   th:errorclass="is-invalid">
+                            <label class="form-check-label" for="aceitouTermo">
+                                Li e concordo com os <a th:href="@{/termos-de-uso}" target="_blank">Termos de Uso</a> e a
+                                <a th:href="@{/politica-de-privacidade}" target="_blank">Política de Privacidade</a>.
+                            </label>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('aceitouTermo')}"
+                                 th:errors="*{aceitouTermo}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-ritmo-primary btn-lg w-100"
+                                th:text="${menorIdentificado} ? 'Solicitar autorização' : 'Criar conta'">Criar conta</button>
+                    </form>
+
+                    <p class="text-secondary mt-4 mb-0">Já tem conta? <a class="fw-semibold" th:href="@{/login}">Entrar</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/ritmo.js}"></script>
+</body>
+</html>

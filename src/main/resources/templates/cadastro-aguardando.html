@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="15">
+    <title>Aguardando autorização | Ritmo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/ritmo.css(v=3)}">
+</head>
+<body class="auth-page">
+<div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+        <aside th:replace="~{fragments/auth :: aside}"></aside>
+        <main class="col-lg-7 auth-main d-flex align-items-center justify-content-center p-4">
+            <div class="col-12 col-md-8 col-lg-10 col-xl-8">
+                <h1 class="fw-bold mb-4">Aguardando autorização</h1>
+                <div class="alert ritmo-alert-info" role="status">
+                    Para estudantes com menos de 12 anos, é necessária a autorização de um responsável legal.
+                    Enviamos um link ao responsável; a conta será criada somente após a autorização.
+                    O link expira em 30 minutos; depois disso, será possível iniciar um novo cadastro.
+                </div>
+                <p>Esta página é atualizada automaticamente. Após a autorização, a criança poderá entrar na conta.</p>
+                <a class="fw-semibold" th:href="@{/login}">Ir para o login</a>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
