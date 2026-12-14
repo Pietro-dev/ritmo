@@ -1,13 +1,14 @@
 package app.ritmo.aplicacaoritmo.services;
 
 import app.ritmo.aplicacaoritmo.domain.Role;
+import app.ritmo.aplicacaoritmo.domain.AcaoAuditoria;
 import app.ritmo.aplicacaoritmo.domain.StatusCadastro;
 import app.ritmo.aplicacaoritmo.domain.Usuario;
 import app.ritmo.aplicacaoritmo.dto.ExclusaoContaInputDTO;
 import app.ritmo.aplicacaoritmo.dto.PerfilInputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.infra.security.BcryptSenhaLongaEncoder;
 import app.ritmo.aplicacaoritmo.infra.security.SecurityUtils;
-import app.ritmo.aplicacaoritmo.repositories.AuditoriaRepository;
 import app.ritmo.aplicacaoritmo.repositories.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.inOrder;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,7 +31,6 @@ class ContaServiceTest {
 
     private SecurityUtils securityUtils;
     private UsuarioRepository usuarioRepository;
-    private AuditoriaRepository auditoriaRepository;
     private PasswordEncoder passwordEncoder;
     private AuditoriaService auditoriaService;
     private ContaService contaService;
@@ -38,7 +40,6 @@ class ContaServiceTest {
     void setUp() {
         securityUtils = mock(SecurityUtils.class);
         usuarioRepository = mock(UsuarioRepository.class);
-        auditoriaRepository = mock(AuditoriaRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
         auditoriaService = mock(AuditoriaService.class);
         usuario = new Usuario(
@@ -53,7 +54,6 @@ class ContaServiceTest {
         contaService = new ContaService(
                 securityUtils,
                 usuarioRepository,
-                auditoriaRepository,
                 passwordEncoder,
                 auditoriaService
         );
@@ -77,11 +77,64 @@ class ContaServiceTest {
         when(passwordEncoder.matches("senha antiga", "hash")).thenReturn(true);
 
         contaService.atualizarPerfil(
-                new PerfilInputDTO("Estudante", "senha antiga", "nova senha", "nova senha")
+                new PerfilInputDTO("Estudante", "senha antiga", "NovaSenha123!", "NovaSenha123!")
         );
 
-        verify(passwordEncoder).encode("nova senha");
+        verify(passwordEncoder).encode("NovaSenha123!");
         verify(usuarioRepository).save(usuario);
+        verify(auditoriaService).registrar(
+                "estudante@example.com", AcaoAuditoria.ATUALIZAR_PERFIL, "Alterou a senha pela aplicação."
+        );
+    }
+
+    @Test
+    void trocaSenhaComEncoderDaAplicacao() {
+        var encoder = new BcryptSenhaLongaEncoder();
+        usuario.setSenha(encoder.encode("SenhaAntiga1!"));
+        var service = new ContaService(securityUtils, usuarioRepository, encoder, auditoriaService);
+
+        service.atualizarPerfil(new PerfilInputDTO("Estudante", "SenhaAntiga1!", "NovaSenha123!", "NovaSenha123!"));
+
+        assertTrue(encoder.matches("NovaSenha123!", usuario.getSenha()));
+        assertFalse(encoder.matches("SenhaAntiga1!", usuario.getSenha()));
+        verify(usuarioRepository).save(usuario);
+    }
+
+    @Test
+    void rejeitaConfirmacaoDeSenhaDiferente() {
+        when(passwordEncoder.matches("senha antiga", "hash")).thenReturn(true);
+
+        assertThrows(NegocioException.class,
+                () -> contaService.atualizarPerfil(
+                        new PerfilInputDTO("Estudante", "senha antiga", "NovaSenha123!", "OutraSenha123!")));
+
+        verify(usuarioRepository, never()).save(usuario);
+        verify(auditoriaService, never()).registrar(any(), any(), any());
+    }
+
+    @Test
+    void registraAlteracaoSimultaneaDeNomeESenhaPelaAplicacao() {
+        when(passwordEncoder.matches("senha antiga", "hash")).thenReturn(true);
+
+        contaService.atualizarPerfil(
+                new PerfilInputDTO("Novo nome", "senha antiga", "NovaSenha123!", "NovaSenha123!")
+        );
+
+        assertEquals("Novo nome", usuario.getNome());
+        verify(usuarioRepository).save(usuario);
+        verify(auditoriaService).registrar(
+                "estudante@example.com", AcaoAuditoria.ATUALIZAR_PERFIL,
+                "Atualizou o nome e alterou a senha pela aplicação."
+        );
+    }
+
+    @Test
+    void rejeitaPerfilSemAlteracoesSemRegistrarAuditoria() {
+        assertThrows(NegocioException.class,
+                () -> contaService.atualizarPerfil(new PerfilInputDTO("Estudante", "", "", "")));
+
+        verify(usuarioRepository, never()).save(usuario);
+        verify(auditoriaService, never()).registrar(any(), any(), any());
     }
 
     @Test
@@ -91,21 +144,31 @@ class ContaServiceTest {
         assertThrows(
                 NegocioException.class,
                 () -> contaService.atualizarPerfil(
-                        new PerfilInputDTO("Outro nome", "incorreta", "nova senha", "nova senha")
+                        new PerfilInputDTO("Outro nome", "incorreta", "NovaSenha123!", "NovaSenha123!")
                 )
         );
 
         verify(usuarioRepository, never()).save(usuario);
+        verify(auditoriaService, never()).registrar(any(), any(), any());
     }
 
     @Test
-    void excluiRegistrosDeAuditoriaAntesDaContaDoEstudante() {
+    void anonimizaRegistrosAntesDeExcluirContaDoEstudante() {
         when(passwordEncoder.matches("senha", "hash")).thenReturn(true);
 
         contaService.excluirConta(new ExclusaoContaInputDTO("senha", true));
 
-        var ordem = inOrder(auditoriaRepository, usuarioRepository);
-        ordem.verify(auditoriaRepository).deleteByUsuarioEmailIgnoreCase("estudante@example.com");
+        verify(auditoriaService).registrarComDetalhes(
+                "estudante@example.com",
+                app.ritmo.aplicacaoritmo.domain.AcaoAuditoria.EXCLUIR_CADASTRO,
+                "O usuário solicitou a exclusão da própria conta.",
+                null,
+                usuario,
+                null,
+                null
+        );
+        var ordem = org.mockito.Mockito.inOrder(auditoriaService, usuarioRepository);
+        ordem.verify(auditoriaService).anonimizarUsuario(usuario);
         ordem.verify(usuarioRepository).delete(usuario);
     }
 
@@ -135,7 +198,7 @@ class ContaServiceTest {
 
         contaService.excluirConta(new ExclusaoContaInputDTO("senha", true));
 
-        verify(auditoriaRepository).deleteByUsuarioEmailIgnoreCase("estudante@example.com");
+        verify(auditoriaService).anonimizarUsuario(usuario);
         verify(usuarioRepository).delete(usuario);
     }
 }

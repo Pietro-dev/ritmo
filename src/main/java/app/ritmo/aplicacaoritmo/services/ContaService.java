@@ -8,7 +8,7 @@ import app.ritmo.aplicacaoritmo.dto.ExclusaoContaInputDTO;
 import app.ritmo.aplicacaoritmo.dto.PerfilInputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
 import app.ritmo.aplicacaoritmo.infra.security.SecurityUtils;
-import app.ritmo.aplicacaoritmo.repositories.AuditoriaRepository;
+import app.ritmo.aplicacaoritmo.infra.validation.SenhaForteValidator;
 import app.ritmo.aplicacaoritmo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,6 @@ public class ContaService {
 
     private final SecurityUtils securityUtils;
     private final UsuarioRepository usuarioRepository;
-    private final AuditoriaRepository auditoriaRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditoriaService auditoriaService;
 
@@ -36,8 +35,13 @@ public class ContaService {
                     || !passwordEncoder.matches(dto.senhaAtual(), usuario.getSenha())) {
                 throw new NegocioException("A senha atual está incorreta.");
             }
-            if (dto.novaSenha().length() < 6) {
-                throw new NegocioException("A nova senha deve ter no mínimo 6 caracteres.");
+            if (!new SenhaForteValidator().isValid(dto.novaSenha(), null)) {
+                throw new NegocioException(
+                        "A nova senha deve ter no mínimo 8 caracteres e incluir maiúscula, minúscula, número e símbolo."
+                );
+            }
+            if (dto.novaSenha().equalsIgnoreCase(usuario.getEmail())) {
+                throw new NegocioException("A senha não pode ser igual ao e-mail.");
             }
             if (!dto.novaSenha().equals(dto.confirmarNovaSenha())) {
                 throw new NegocioException("A confirmação da nova senha não corresponde.");
@@ -58,7 +62,9 @@ public class ContaService {
         usuarioRepository.save(usuario);
 
         String descricao = alterarSenha
-                ? (nomeAlterado ? "Atualizou nome e senha do perfil." : "Atualizou a senha do perfil.")
+                ? (nomeAlterado
+                        ? "Atualizou o nome e alterou a senha pela aplicação."
+                        : "Alterou a senha pela aplicação.")
                 : "Atualizou o nome do perfil.";
         auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.ATUALIZAR_PERFIL, descricao);
     }
@@ -84,8 +90,16 @@ public class ContaService {
             }
         }
 
-        String email = usuario.getEmail();
-        auditoriaRepository.deleteByUsuarioEmailIgnoreCase(email);
+        auditoriaService.registrarComDetalhes(
+                usuario.getEmail(),
+                AcaoAuditoria.EXCLUIR_CADASTRO,
+                "O usuário solicitou a exclusão da própria conta.",
+                null,
+                usuario,
+                null,
+                null
+        );
+        auditoriaService.anonimizarUsuario(usuario);
         usuarioRepository.delete(usuario);
     }
 }

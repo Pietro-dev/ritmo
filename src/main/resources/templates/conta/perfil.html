@@ -26,20 +26,37 @@
                          th:errors="*{nome}"></div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="senhaAtualPerfil">Senha atual <span class="text-secondary">(necessária para trocar a senha)</span></label>
-                    <input class="form-control" id="senhaAtualPerfil" type="password"
-                           th:field="*{senhaAtual}" autocomplete="current-password">
+                    <label class="form-label" for="senhaAtual">Senha atual <span class="text-secondary">(necessária para trocar a senha)</span></label>
+                    <div class="input-group">
+                        <input class="form-control" id="senhaAtual" type="password"
+                               th:field="*{senhaAtual}" autocomplete="current-password">
+                        <button type="button" class="btn btn-outline-secondary" data-alternar-senha aria-controls="senhaAtual">Mostrar</button>
+                    </div>
                 </div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label" for="novaSenha">Nova senha</label>
-                        <input class="form-control" id="novaSenha" type="password"
-                               th:field="*{novaSenha}" autocomplete="new-password">
+                        <div class="input-group">
+                            <input class="form-control" id="novaSenha" type="password"
+                                   th:field="*{novaSenha}" th:errorclass="is-invalid"
+                                   aria-describedby="regrasNovaSenha erroNovaSenha" autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary" data-alternar-senha aria-controls="novaSenha">Mostrar</button>
+                        </div>
+                        <div class="form-text" id="regrasNovaSenha">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</div>
+                        <div id="erroNovaSenha">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('novaSenha')}"
+                                 th:errors="*{novaSenha}"></div>
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="confirmarNovaSenha">Confirme a nova senha</label>
-                        <input class="form-control" id="confirmarNovaSenha" type="password"
-                               th:field="*{confirmarNovaSenha}" autocomplete="new-password">
+                        <div class="input-group">
+                            <input class="form-control" id="confirmarNovaSenha" type="password"
+                                   th:field="*{confirmarNovaSenha}" aria-describedby="resultadoConfirmacaoSenha"
+                                   autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary" data-alternar-senha aria-controls="confirmarNovaSenha">Mostrar</button>
+                        </div>
+                        <div class="form-text" id="resultadoConfirmacaoSenha" role="status" aria-live="polite"></div>
                     </div>
                 </div>
                 <button class="btn btn-primary rounded-pill mt-4" type="submit">Salvar alterações</button>

@@ -7,6 +7,7 @@ import app.ritmo.aplicacaoritmo.domain.Usuario;
 import app.ritmo.aplicacaoritmo.dto.InativacaoCadastroInputDTO;
 import app.ritmo.aplicacaoritmo.dto.UsuarioAdminDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.infra.security.EmailMask;
 import app.ritmo.aplicacaoritmo.infra.security.SecurityUtils;
 import app.ritmo.aplicacaoritmo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
@@ -25,12 +26,16 @@ public class UsuarioAdminService {
     private final SecurityUtils securityUtils;
     private final Clock clock;
 
-    public List<UsuarioAdminDTO> listar() {
-        return usuarioRepository.findAllByOrderByDataCadastroDesc().stream()
+    public List<UsuarioAdminDTO> listar(StatusCadastro status) {
+        List<Usuario> usuarios = status == null
+                ? usuarioRepository.findAllByOrderByDataCadastroDesc()
+                : usuarioRepository.findByStatusOrderByDataCadastroDesc(status);
+
+        return usuarios.stream()
                 .map(usuario -> new UsuarioAdminDTO(
                         usuario.getId(),
                         usuario.getNome(),
-                        usuario.getEmail(),
+                        EmailMask.mask(usuario.getEmail()),
                         usuario.getRole(),
                         usuario.getStatus(),
                         usuario.getMotivoInativacao(),
@@ -49,6 +54,9 @@ public class UsuarioAdminService {
         if (dto == null || dto.motivo() == null || dto.motivo().isBlank()) {
             throw new NegocioException("Informe o motivo da inativação.");
         }
+        if (dto.inativadoAte() == null || !dto.inativadoAte().isAfter(LocalDateTime.now(clock))) {
+            throw new NegocioException("Informe uma data e hora futuras para o fim da inativação.");
+        }
         if (usuario.getRole() == Role.ROLE_ADMIN) {
             long adminsAtivos = usuarioRepository
                     .findByRoleAndStatus(Role.ROLE_ADMIN, StatusCadastro.ATIVO)
@@ -61,20 +69,22 @@ public class UsuarioAdminService {
         usuario.setStatus(StatusCadastro.INATIVO);
         usuario.setMotivoInativacao(dto.motivo().trim());
         usuario.setInativadoEm(LocalDateTime.now(clock));
-        usuario.setInativadoAte(LocalDateTime.now(clock).plusDays(3));
+        usuario.setInativadoAte(dto.inativadoAte());
         usuarioRepository.save(usuario);
         auditoriaService.registrar(
                 securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.INATIVAR_CADASTRO,
-                "Inativou o cadastro " + usuario.getEmail() + ". Motivo: " + dto.motivo().trim()
+                "Inativou o cadastro " + EmailMask.mask(usuario.getEmail())
+                        + ". Motivo: " + dto.motivo().trim()
+                        + ". Inativo ate: " + dto.inativadoAte()
         );
     }
 
     @Transactional
     public void reativar(Long usuarioId) {
         Usuario usuario = buscar(usuarioId);
-        if (usuario.getStatus() == StatusCadastro.ATIVO) {
-            throw new NegocioException("Este cadastro já está ativo.");
+        if (usuario.getStatus() != StatusCadastro.INATIVO) {
+            throw new NegocioException("Somente cadastros inativos podem ser reativados.");
         }
         usuario.setStatus(StatusCadastro.ATIVO);
         usuario.setMotivoInativacao(null);
@@ -84,7 +94,7 @@ public class UsuarioAdminService {
         auditoriaService.registrar(
                 securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.REATIVAR_CADASTRO,
-                "Reativou o cadastro " + usuario.getEmail() + "."
+                "Reativou o cadastro " + EmailMask.mask(usuario.getEmail()) + "."
         );
     }
 
@@ -103,7 +113,7 @@ public class UsuarioAdminService {
         auditoriaService.registrar(
                 securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.PROMOVER_ADMINISTRADOR,
-                "Promoveu " + usuario.getEmail() + " a administrador."
+                "Promoveu " + EmailMask.mask(usuario.getEmail()) + " a administrador."
         );
     }
 
@@ -119,13 +129,37 @@ public class UsuarioAdminService {
             }
         }
 
-        String email = usuario.getEmail();
+        String administradorEmail = securityUtils.getUsuarioLogado().getEmail();
+        auditoriaService.anonimizarUsuario(usuario);
         usuarioRepository.delete(usuario);
-        auditoriaService.registrar(
-                securityUtils.getUsuarioLogado().getEmail(),
+        auditoriaService.registrarComDetalhes(
+                administradorEmail,
                 AcaoAuditoria.EXCLUIR_CADASTRO,
-                "Excluiu permanentemente o cadastro " + email + "."
+                "Excluiu permanentemente um cadastro.",
+                null,
+                null,
+                null,
+                null
         );
+    }
+
+    @Transactional
+    public String revelarEmail(Long usuarioId) {
+        Usuario usuario = buscar(usuarioId);
+        Usuario administrador = securityUtils.getUsuarioLogado();
+        String administradorMascarado = EmailMask.mask(administrador.getEmail());
+        String usuarioMascarado = EmailMask.mask(usuario.getEmail());
+        auditoriaService.registrarComDetalhes(
+                administrador.getEmail(),
+                AcaoAuditoria.REVELAR_EMAIL,
+                "Administrador (" + administradorMascarado + ") visualizou o e-mail do usuário ("
+                        + usuarioMascarado + ").",
+                null,
+                usuario,
+                null,
+                null
+        );
+        return usuario.getEmail();
     }
 
     private Usuario buscar(Long usuarioId) {

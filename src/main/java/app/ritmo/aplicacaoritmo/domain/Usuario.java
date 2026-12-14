@@ -33,7 +33,7 @@ public class Usuario {
     private Role role;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 40)
     private StatusCadastro status;
 
     @Column(nullable = false)
@@ -42,6 +42,9 @@ public class Usuario {
 
     @Column(nullable = false)
     private LocalDateTime termoAceitoEm;
+
+    @Column(name = "email_verificado_em")
+    private LocalDateTime emailVerificadoEm;
 
     @Column(name = "motivo_inativacao", length = 500)
     private String motivoInativacao;
@@ -70,5 +73,16 @@ public class Usuario {
         this.role = role;
         this.status = status;
         this.termoAceitoEm = termoAceitoEm;
+    }
+
+    public void marcarEmailVerificado(LocalDateTime quando) {
+        this.emailVerificadoEm = quando;
+        if (status == StatusCadastro.PENDENTE_VERIFICACAO_EMAIL) {
+            this.status = StatusCadastro.ATIVO;
+        }
+    }
+
+    public void redefinirSenha(String senhaHash) {
+        this.senha = senhaHash;
     }
 }

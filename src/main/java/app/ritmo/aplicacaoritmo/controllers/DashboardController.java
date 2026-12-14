@@ -1,8 +1,10 @@
 package app.ritmo.aplicacaoritmo.controllers;
 
+import app.ritmo.aplicacaoritmo.domain.AcaoAuditoria;
 import app.ritmo.aplicacaoritmo.domain.Role;
 import app.ritmo.aplicacaoritmo.dto.PeriodoDashboard;
 import app.ritmo.aplicacaoritmo.infra.security.SecurityUtils;
+import app.ritmo.aplicacaoritmo.services.AuditoriaService;
 import app.ritmo.aplicacaoritmo.services.DashboardService;
 import app.ritmo.aplicacaoritmo.services.FraseMotivacionalService;
 import app.ritmo.aplicacaoritmo.services.PainelAdminService;
@@ -22,6 +24,7 @@ public class DashboardController {
     private final SecurityUtils securityUtils;
     private final DashboardService dashboardService;
     private final PainelAdminService painelAdminService;
+    private final AuditoriaService auditoriaService;
 
     @GetMapping("/dashboard")
     public String dashboard(
@@ -39,6 +42,11 @@ public class DashboardController {
         if (usuario.getRole() == Role.ROLE_ADMIN) {
             model.addAttribute("painelAdmin", painelAdminService.carregar(periodo));
         }
+        auditoriaService.registrar(
+                usuario.getEmail(),
+                AcaoAuditoria.ACESSAR_DASHBOARD,
+                "Usuário acessou o dashboard."
+        );
         return "dashboard";
     }
 }

@@ -29,20 +29,25 @@ public class SecurityConfig {
     // bean de criptografia, disponível para toda a aplicação
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new app.ritmo.aplicacaoritmo.infra.security.BcryptSenhaLongaEncoder();
     }
 
     @Bean public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                         "/cadastro",
+                        "/cadastro/**",
                         "/login",
                         "/css/**",
                         "/js/**",
                         "/images/**",
                         "/icons8-book-32.png",
                         "/termos-de-uso",
-                        "/politica-de-privacidade"
+                        "/politica-de-privacidade",
+                        "/autorizar-cadastro",
+                        "/confirmar-email",
+                        "/recuperar-senha",
+                        "/redefinir-senha"
                 ).permitAll()
                 .requestMatchers("/admin/**").hasAuthority(Role.ROLE_ADMIN.name())
                 .anyRequest()

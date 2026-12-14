@@ -24,6 +24,27 @@ document.addEventListener("submit", function (event) {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
+    const senha = document.getElementById("novaSenha");
+    const confirmacao = document.getElementById("confirmarNovaSenha");
+    const resultado = document.getElementById("resultadoConfirmacaoSenha");
+    if (!senha || !confirmacao || !resultado) return;
+
+    function atualizarConfirmacao() {
+        const preenchida = confirmacao.value.length > 0;
+        const iguais = preenchida && senha.value === confirmacao.value;
+        resultado.textContent = preenchida
+            ? (iguais ? "As senhas coincidem." : "As senhas não coincidem.")
+            : "";
+        resultado.classList.toggle("text-success", iguais);
+        resultado.classList.toggle("text-danger", preenchida && !iguais);
+    }
+
+    senha.addEventListener("input", atualizarConfirmacao);
+    confirmacao.addEventListener("input", atualizarConfirmacao);
+    atualizarConfirmacao();
+});
+
+document.addEventListener("DOMContentLoaded", function () {
     const regra = document.querySelector("[data-regra-bloco-texto]");
     const formularioBloco = document.querySelector(
         'form[action$="/blocos/configuracao"][method="post"]'

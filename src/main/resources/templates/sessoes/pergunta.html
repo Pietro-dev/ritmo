@@ -19,7 +19,7 @@
                 <span class="badge text-bg-light border rounded-pill px-3 py-2"
                       th:if="${pergunta.segundosRestantes > 0}"
                       data-contagem-regressiva
-                      th:attr="data-segundos=${pergunta.segundosRestantes}">
+                      th:attr="data-prazo-final=${pergunta.prazoFinalEpochMillis}">
                     <i class="bi bi-clock me-1" aria-hidden="true"></i>
                     <span data-tempo>00:00</span>
                 </span>
@@ -97,19 +97,22 @@
 
             const tempo = timer.querySelector("[data-tempo]");
             const formInterromper = document.getElementById("formInterromper");
-            let restante = Number(timer.dataset.segundos);
+            const prazoFinal = Number(timer.dataset.prazoFinal);
+            let expirado = false;
             const atualizar = () => {
+                const restante = Math.max(0, Math.ceil((prazoFinal - Date.now()) / 1000));
                 const minutos = Math.floor(restante / 60);
                 const segundos = restante % 60;
                 tempo.textContent = `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
-                if (restante <= 0) {
+                if (restante <= 0 && !expirado) {
+                    expirado = true;
                     formInterromper.requestSubmit();
                     return;
                 }
-                restante -= 1;
-                window.setTimeout(atualizar, 1000);
             };
             atualizar();
+            window.setInterval(atualizar, 1000);
+            document.addEventListener("visibilitychange", atualizar);
         })();
     </script>
 </section>

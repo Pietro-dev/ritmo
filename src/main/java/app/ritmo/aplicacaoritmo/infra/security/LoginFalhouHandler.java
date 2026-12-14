@@ -11,16 +11,11 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import app.ritmo.aplicacaoritmo.infra.security.EmailHash;
-import java.time.Clock;
-import java.time.LocalDateTime;
-import app.ritmo.aplicacaoritmo.infra.config.ClockConfig;
 
 @Component
 @RequiredArgsConstructor
 public class LoginFalhouHandler implements AuthenticationFailureHandler {
     private final UsuarioRepository usuarioRepository;
-    private final Clock clock;
 
     @Override
     public void onAuthenticationFailure(
@@ -28,39 +23,22 @@ public class LoginFalhouHandler implements AuthenticationFailureHandler {
             HttpServletResponse response,
             AuthenticationException exception
     ) throws IOException, ServletException {
-        String email = request.getParameter("email");
-        if (email != null) {
-            usuarioRepository.findByEmail(email).ifPresent(usuario -> {
-                if (usuario.getStatus() == StatusCadastro.INATIVO) {
-                    request.getSession().setAttribute(
-                            "motivoInativacao",
-                            usuario.getMotivoInativacao()
-                    );
-                    request.getSession().setAttribute(
-                            "inativadoAte",
-                            usuario.getInativadoAte()
-                    );
-                }
-            });
-        }
-
-        usuarioRepository.findByEmail(email)
-                .filter(usuario -> usuario.getStatus() == StatusCadastro.INATIVO)
-                .ifPresentOrElse(
-                        usuario -> {
-                            try {
-                                response.sendRedirect("/login?inativo");
-                            } catch (IOException ex) {
-                                throw new IllegalStateException(ex);
-                            }
-                        },
-                        () -> {
-                            try {
-                                response.sendRedirect("/login?erro");
-                            } catch (IOException ex) {
-                                throw new IllegalStateException(ex);
-                            }
-                        }
-                );
+            String email = request.getParameter("email");
+            var usuarioEncontrado = email == null
+                    ? java.util.Optional.<app.ritmo.aplicacaoritmo.domain.Usuario>empty()
+                    : usuarioRepository.findByEmail(email);
+            if (usuarioEncontrado.isPresent()
+                    && usuarioEncontrado.get().getStatus() == StatusCadastro.PENDENTE_VERIFICACAO_EMAIL) {
+                response.sendRedirect("/login?verificacaoPendente");
+                return;
+            }
+            if (usuarioEncontrado.isPresent()
+                    && usuarioEncontrado.get().getStatus() == StatusCadastro.INATIVO) {
+                request.getSession().setAttribute("motivoInativacao", usuarioEncontrado.get().getMotivoInativacao());
+                request.getSession().setAttribute("inativadoAte", usuarioEncontrado.get().getInativadoAte());
+                response.sendRedirect("/login?inativo");
+                return;
+            }
+            response.sendRedirect("/login?erro");
     }
 }

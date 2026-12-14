@@ -43,13 +43,14 @@ public class UsuarioSessionStatusFilter extends OncePerRequestFilter {
                 return;
             }
 
-            if (usuario.getStatus() == StatusCadastro.INATIVO) {
+            if (usuario.getStatus() != StatusCadastro.ATIVO) {
+                boolean inativo = usuario.getStatus() == StatusCadastro.INATIVO;
                 HttpSession session = request.getSession(false);
                 if (session != null) {
-                    if (usuario.getMotivoInativacao() != null) {
+                    if (inativo && usuario.getMotivoInativacao() != null) {
                         session.setAttribute("motivoInativacao", usuario.getMotivoInativacao());
                     }
-                    if (usuario.getInativadoAte() != null) {
+                    if (inativo && usuario.getInativadoAte() != null) {
                         session.setAttribute("inativadoAte", usuario.getInativadoAte());
                     }
                     session.invalidate();
@@ -64,7 +65,7 @@ public class UsuarioSessionStatusFilter extends OncePerRequestFilter {
                 if (usuario.getInativadoAte() != null) {
                     loginSession.setAttribute("inativadoAte", usuario.getInativadoAte());
                 }
-                response.sendRedirect("/login?inativo");
+                response.sendRedirect(inativo ? "/login?inativo" : "/login?verificacaoPendente");
                 return;
             }
         }

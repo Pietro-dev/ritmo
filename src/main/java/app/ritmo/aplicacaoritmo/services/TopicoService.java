@@ -58,7 +58,11 @@ public class TopicoService {
         Topico topico = new Topico(nome, disciplina);
         topicoRepository.save(topico);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.CRIAR_TOPICO, "Tópico criado na niscipina: " + disciplina.getNome());
+        auditoriaService.registrar(
+                usuario.getEmail(),
+                AcaoAuditoria.CRIAR_TOPICO,
+                "Criou tópico '" + capitalizar(topico.getNome()) + "' na disciplina '" + capitalizar(disciplina.getNome()) + "'."
+        );
 
     }
 
@@ -95,7 +99,11 @@ public class TopicoService {
         topico.setNome(novoNome);
         topicoRepository.save(topico);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.ATUALIZAR_TOPICO, "Atualizou um tópico da disciplina: " + topico.getDisciplina().getNome() + " (nome anterior: " + nomeAnterior + ")"
+        auditoriaService.registrar(
+                usuario.getEmail(),
+                AcaoAuditoria.ATUALIZAR_TOPICO,
+                "Atualizou tópico '" + capitalizar(nomeAnterior) + "' para '" + capitalizar(topico.getNome())
+                        + "' na disciplina '" + capitalizar(topico.getDisciplina().getNome()) + "'."
         );
     }
 
@@ -103,12 +111,17 @@ public class TopicoService {
     public void excluir(Long disciplinaId, Long topicoId) {
         Usuario usuario = usuarioLogado();
         Topico topico = buscarTopicoDoUsuario(disciplinaId, topicoId, usuario.getId());
-        String nomeDisciplina = topico.getDisciplina().getNome();
+        String nomeDisciplina = capitalizar(topico.getDisciplina().getNome());
+        String nomeTopico = capitalizar(topico.getNome());
 
         perguntaRepository.deleteByTopico_Id(topicoId);
         topicoRepository.delete(topico);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.EXCLUIR_TOPICO, "Excluiu um tópico da disciplina: " + nomeDisciplina);
+        auditoriaService.registrar(
+                usuario.getEmail(),
+                AcaoAuditoria.EXCLUIR_TOPICO,
+                "Excluiu tópico '" + nomeTopico + "' da disciplina '" + nomeDisciplina + "'."
+        );
     }
 
 

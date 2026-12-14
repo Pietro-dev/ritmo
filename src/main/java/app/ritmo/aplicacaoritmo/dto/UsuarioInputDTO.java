@@ -4,6 +4,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import app.ritmo.aplicacaoritmo.infra.validation.SenhaForte;
 
 public record UsuarioInputDTO(
         @NotBlank(message = "O nome é obrigatório.")
@@ -15,10 +16,12 @@ public record UsuarioInputDTO(
         String email,
 
         @NotBlank(message = "A senha é obrigatória.")
-        @Size(min = 6, message = "A senha deve ter no mínimo 6 caracteres.")
+        @SenhaForte
         String senha,
 
-        @AssertTrue(message = "Você deve aceitar os Termos de Uso e Política de Privacidade (LGPD).")
+        @Email(message = "Informe um e-mail válido para o responsável.")
+        String emailResponsavel,
+
         boolean aceitouTermo
 ) {
 

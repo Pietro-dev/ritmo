@@ -20,6 +20,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     List<Usuario> findAllByOrderByDataCadastroDesc();
 
+    List<Usuario> findByStatusOrderByDataCadastroDesc(StatusCadastro status);
+
+    List<Usuario> findByStatusAndInativadoAteLessThanEqual(StatusCadastro status, LocalDateTime inativadoAte);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Usuario> findByRoleAndStatus(Role role, StatusCadastro status);
 

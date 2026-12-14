@@ -84,7 +84,7 @@ erDiagram
     SESSAO_ESTUDO o|--o{ REVISAO_OBRIGATORIA : atende
 ```
 
-As sessões duram 5, 15 ou 30 minutos. Se uma tentativa for interrompida ou expirar, ela retorna a pendente e as respostas daquela tentativa são descartadas. O dashboard apresenta a soma das durações configuradas nas sessões concluídas como **minutos planejados**, não como medição do tempo efetivamente estudado. As autoavaliações são percepções declaradas pelo estudante, não uma correção automática das respostas.
+As sessões duram 5, 15 ou 30 minutos. Se uma tentativa for interrompida ou expirar, ela retorna a pendente e as respostas daquela tentativa são descartadas. O dashboard separa **minutos planejados** do tempo real entre início e conclusão das sessões concluídas. As autoavaliações são percepções declaradas pelo estudante, não uma correção automática das respostas.
 
 O cadastro registra o aceite dos termos e políticas. Senhas são armazenadas com BCrypt e as operações de conteúdo são limitadas aos dados do usuário autenticado. Registros de auditoria anteriores a seis meses são removidos diariamente às 03:00, conforme o fuso horário do servidor. A adequação desse prazo à política institucional e às obrigações legais deve ser confirmada pelo responsável pelo tratamento.
 
@@ -117,7 +117,9 @@ O cadastro registra o aceite dos termos e políticas. Senhas são armazenadas co
 
    O perfil padrão é `dev`. No primeiro início, o Flyway cria/valida o schema e a aplicação cria a conta administrativa configurada por `APP_ADMIN_EMAIL`, `APP_ADMIN_NOME` e `APP_ADMIN_DEV_SENHA`, caso ela ainda não exista. Alterar a senha no `.env` não redefine uma conta já criada.
 
-   **Para executar pelo IntelliJ IDEA**, o arquivo `.env` não é carregado automaticamente. Em **Run → Edit Configurations → Environment variables**, adicione `DEV_DB_URL`, `DEV_DB_USERNAME`, `DEV_DB_PASSWORD` e `APP_ADMIN_DEV_SENHA` com os valores do seu `.env` (e, opcionalmente, `APP_ADMIN_EMAIL`, `APP_ADMIN_NOME` e `DEEPL_AUTH_KEY`). Reinicie a aplicação após salvar a configuração.
+   Para confirmação de e-mail, recuperação de senha e autorização parental, configure SMTP no ambiente da aplicação. O Brevo é uma opção de envio SMTP com plano gratuito sujeito aos limites e termos atuais do provedor. Crie/verifique um remetente no provedor e configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` e `APP_PUBLIC_BASE_URL`; para o SMTP do Brevo, use o host indicado no painel da conta (comumente `smtp-relay.brevo.com`) e a porta TLS indicada pelo provedor. Nunca use a chave da API no lugar da chave SMTP nem inclua esses segredos no repositório. Os links enviados apontam para `APP_PUBLIC_BASE_URL`.
+
+   **Para executar pelo IntelliJ IDEA**, o arquivo `.env` não é carregado automaticamente. Em **Run → Edit Configurations → Environment variables**, adicione `DEV_DB_URL`, `DEV_DB_USERNAME`, `DEV_DB_PASSWORD`, `APP_ADMIN_DEV_SENHA`, `EMAIL_ENCRYPTION_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` e `APP_PUBLIC_BASE_URL` com os valores do seu `.env` (e, opcionalmente, `APP_ADMIN_EMAIL`, `APP_ADMIN_NOME` e `DEEPL_AUTH_KEY`). Guarde a `EMAIL_ENCRYPTION_KEY`: trocá-la torna ilegíveis os e-mails já gravados. Reinicie a aplicação após salvar a configuração.
 
 4. Abra `http://localhost:8080`, cadastre uma conta de estudante e percorra o fluxo: disciplina → tópico → perguntas → bloco de estudo → respostas e autoavaliação → revisões e dashboard.
 

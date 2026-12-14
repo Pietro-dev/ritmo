@@ -28,7 +28,7 @@
 
             <header class="mb-4">
                 <h1 class="fw-bold mb-2">Política de Privacidade</h1>
-                <p class="text-secondary mb-3">Última atualização: 23 de setembro de 2026</p>
+                <p class="text-secondary mb-3">Última atualização: 11 de dezembro de 2026 · Termos para crianças: <strong>menores-v1</strong></p>
                 <div class="d-flex flex-wrap gap-2">
                     <span class="badge rounded-pill text-bg-light border">LGPD · Lei nº 13.709/2018</span>
                     <span class="badge rounded-pill text-bg-light border">Marco Civil da Internet · Lei nº 12.965/2014</span>
@@ -64,7 +64,7 @@
                 </div>
             </nav>
 
-            <article>
+            <article th:fragment="conteudo">
                 <section id="informacoes-gerais" class="mb-5">
                     <h2 class="h4 fw-bold mb-3">1. Informações gerais e controlador dos dados</h2>
                     <p>
@@ -110,8 +110,8 @@
                             </thead>
                             <tbody>
                             <tr>
-                                <td>Nome completo e e-mail</td>
-                                <td>Autenticação do usuário, identificação da conta e comunicação sobre o serviço.</td>
+                                <td>Nome e e-mail</td>
+                                <td>Criação e autenticação da conta e comunicação sobre o serviço.</td>
                                 <td>Execução de contrato (Art. 7º, V)</td>
                             </tr>
                             <tr>
@@ -121,12 +121,12 @@
                             </tr>
                             <tr>
                                 <td>Data de cadastro e registro do aceite</td>
-                                <td>Comprovação da manifestação de vontade e consentimento e auditoria de conformidade.</td>
+                                <td>Comprovação do aceite, consentimento e auditoria de conformidade.</td>
                                 <td>Cumprimento de obrigação legal (Art. 7º, II)</td>
                             </tr>
                             <tr>
-                                <td>Data/hora e ações</td>
-                                <td>Rastreabilidade de segurança e registros de acesso à aplicação.</td>
+                                <td>Data/hora, ações, IP e navegador</td>
+                                <td>Rastreabilidade de segurança, comprovação de consentimentos e auditoria de ações administrativas.</td>
                                 <td>Cumprimento de obrigação legal (Art. 15 do Marco Civil da Internet)</td>
                             </tr>
                             <tr>
@@ -149,9 +149,23 @@
                                 o tratamento de dados de crianças (até 12 anos incompletos) e adolescentes é
                                 realizado sempre visando o seu melhor interesse.
                             </p>
+                            <p>
+                                Para crianças menores de 12 anos, a data de nascimento é usada apenas na triagem e
+                                não é persistida. Antes da autorização, nenhum cadastro da criança é gravado no
+                                banco. O pedido trata apenas nome, e-mail e senha da criança
+                                (armazenada como hash BCrypt), além do e-mail do responsável, usado somente para
+                                enviar o link e descartado sem gravação.
+                            </p>
+                            <p>
+                                A conta só é criada após consentimento expresso do responsável legal. A comprovação
+                                guarda data/hora UTC, IP, navegador e a versão <strong>menores-v1</strong>, sem
+                                armazenar o e-mail do responsável.
+                            </p>
                             <p class="mb-0">
-                                O cadastro de menores de idade pressupõe a autorização e o acompanhamento dos pais
-                                ou responsáveis legais.
+                                O responsável pode revogar o consentimento e pedir exclusão dos dados pelo canal
+                                do encarregado indicado abaixo. Os dados de estudo associados são removidos; os
+                                registros de auditoria podem ser mantidos anonimizados pelo prazo de retenção
+                                informado nesta política.
                             </p>
                         </div>
                     </div>
@@ -160,11 +174,13 @@
                 <section id="cookies" class="mb-5">
                     <h2 class="h4 fw-bold mb-3">5. Cookies de navegação</h2>
                     <p class="mb-0">
-                        A aplicação utiliza unicamente o cookie de sessão estritamente necessário do Spring
+                        A aplicação utiliza o cookie de sessão estritamente necessário do Spring
                         Security (<code>JSESSIONID</code>). Este cookie é temporário, mantido apenas na memória do
                         navegador durante a sessão autenticada, para garantir o acesso seguro às áreas restritas
-                        do sistema. Não são utilizados cookies de rastreamento, publicidade, perfilamento ou
-                        analíticos de terceiros.
+                        do sistema. Durante a triagem etária também é utilizado um cookie próprio, HttpOnly,
+                        SameSite=Lax e com validade de até 30 minutos, para manter o fluxo de cadastro e
+                        acompanhar uma autorização parental pendente. Não são utilizados cookies de rastreamento, publicidade,
+                        perfilamento ou analíticos de terceiros.
                     </p>
                 </section>
 
@@ -192,9 +208,9 @@
                         <div class="card-body p-4 border-start border-3 border-success">
                             <p class="fw-semibold mb-1">Exclusão física em cascata</p>
                             <p class="mb-0 text-secondary">
-                                A confirmação da exclusão remove permanentemente (<code>ON DELETE CASCADE</code>)
-                                todos os dados cadastrais, disciplinas, tópicos e histórico de estudos do banco de
-                                dados.
+                                A confirmação remove os dados cadastrais e de estudo. Os registros de auditoria
+                                relacionados são mantidos durante o prazo de retenção, com referências pessoais
+                                desvinculadas e e-mails removidos.
                             </p>
                         </div>
                     </div>
@@ -226,7 +242,7 @@
             <hr class="my-5">
 
             <p class="text-secondary">
-                <a th:href="@{/cadastro}">← Voltar ao cadastro</a>
+                <a th:href="@{/cadastro}" onclick="if (history.length > 1) { history.back(); return false; }">← Voltar</a>
             </p>
 
         </div>

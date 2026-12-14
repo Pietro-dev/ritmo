@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 public record UsuarioAdminDTO(
         Long id,
         String nome,
-        String email,
+        String emailMascarado,
         Role role,
         StatusCadastro status,
         String motivoInativacao,

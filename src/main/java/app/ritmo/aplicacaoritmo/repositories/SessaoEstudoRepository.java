@@ -89,7 +89,9 @@ public interface SessaoEstudoRepository extends JpaRepository<SessaoEstudo, Long
 
     @Query(value = """
             SELECT COUNT(*) AS "sessoesConcluidas",
-                   COALESCE(SUM(duracao_minutos), 0) AS "minutosPlanejados"
+                   COALESCE(SUM(duracao_minutos), 0) AS "minutosPlanejados",
+                   COALESCE(FLOOR(SUM(EXTRACT(EPOCH FROM (fim_em - inicio_em)))), 0)::bigint
+                       AS "segundosReais"
             FROM sessao_estudo
             WHERE usuario_id = :usuarioId
               AND status = 'CONCLUIDA'

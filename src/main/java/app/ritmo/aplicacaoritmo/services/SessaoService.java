@@ -195,6 +195,7 @@ public class SessaoService {
                 itens.size(),
                 sessao.getDuracaoMinutos(),
                 segundosRestantes,
+                sessao.prazoFinal().atZone(clock.getZone()).toInstant().toEpochMilli(),
                 itemAtual.getEnunciadoSnapshot(),
                 respostaEnviada ? itemAtual.getRespostaEstudante() : null,
                 respostaEnviada ? itemAtual.getGabaritoSnapshot() : null,

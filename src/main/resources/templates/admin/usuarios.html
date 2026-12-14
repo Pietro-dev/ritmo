@@ -14,6 +14,22 @@
     <div th:if="${param.atualizado}" class="alert alert-success" role="status">Cadastro atualizado.</div>
     <div th:if="${param.excluido}" class="alert alert-success" role="status">Cadastro excluído permanentemente.</div>
 
+    <form th:action="@{/admin/usuarios}" method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-4">
+            <label for="status" class="form-label small fw-semibold mb-1">Filtrar por status</label>
+            <select id="status" name="status" class="form-select form-select-sm">
+                <option value="" th:selected="${statusSelecionado == null}">Todos</option>
+                <option value="ATIVO" th:selected="${statusSelecionado != null and statusSelecionado.name() == 'ATIVO'}">Ativo</option>
+                <option value="INATIVO" th:selected="${statusSelecionado != null and statusSelecionado.name() == 'INATIVO'}">Inativo</option>
+                <option value="PENDENTE_VERIFICACAO_EMAIL" th:selected="${statusSelecionado != null and statusSelecionado.name() == 'PENDENTE_VERIFICACAO_EMAIL'}">Pendente de e-mail</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-8 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary rounded-pill">Aplicar filtro</button>
+            <a th:href="@{/admin/usuarios}" class="btn btn-sm btn-outline-secondary rounded-pill">Limpar</a>
+        </div>
+    </form>
+
     <section class="card border-0 shadow-sm rounded-4">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -29,7 +45,18 @@
                 <tbody>
                 <tr th:each="usuario : ${usuarios}">
                     <td th:text="${usuario.nome}">Nome</td>
-                    <td th:text="${usuario.email}">email@exemplo.com</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-1 text-nowrap">
+                            <span th:text="${usuario.emailMascarado}">em***@do***.com</span>
+                            <form th:action="@{/admin/usuarios/{id}/revelar-email(id=${usuario.id})}"
+                                  method="post" class="d-inline" data-revelar-email>
+                                <button class="btn btn-sm btn-link p-0" type="submit"
+                                        aria-label="Mostrar ou ocultar e-mail" title="Mostrar e-mail">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
                     <td>
                         <span class="badge" th:classappend="${usuario.role.name() == 'ROLE_ADMIN'} ? ' text-bg-primary' : ' text-bg-secondary'"
                               th:text="${usuario.role.name() == 'ROLE_ADMIN'} ? 'Administrador' : 'Estudante'">Estudante</span>
@@ -57,6 +84,11 @@
                                    maxlength="500"
                                    placeholder="Motivo da inativação"
                                    required>
+                              <input class="form-control form-control-sm"
+                                     type="datetime-local"
+                                     th:name="inativadoAte"
+                                     th:value="${usuarioSelecionadoId == usuario.id and inativacaoInput.inativadoAte() != null} ? ${#temporals.format(inativacaoInput.inativadoAte(), 'yyyy-MM-dd''T''HH:mm')} : ''"
+                                     required>
                             <button class="btn btn-sm btn-outline-danger rounded-pill" type="submit">Inativar</button>
                         </form>
                         <form th:if="${usuario.status.name() == 'INATIVO'}"
@@ -76,5 +108,34 @@
             </table>
         </div>
     </section>
+<script>
+    document.addEventListener("submit", async event => {
+        const form = event.target.closest("form[data-revelar-email]");
+        if (!form) return;
+        event.preventDefault();
+        const alvo = form.parentElement.querySelector("span");
+        const icone = form.querySelector("i");
+        if (alvo.dataset.revelado) {
+            alvo.textContent = alvo.dataset.mascarado;
+            delete alvo.dataset.revelado;
+            icone.className = "bi bi-eye";
+            return;
+        }
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new URLSearchParams(new FormData(form)),
+            headers: {"Content-Type": "application/x-www-form-urlencoded"}
+        });
+        if (!response.ok) {
+            window.alert("Não foi possível revelar o e-mail.");
+            return;
+        }
+        const resultado = await response.json();
+        alvo.dataset.mascarado = alvo.textContent;
+        alvo.dataset.revelado = "true";
+        alvo.textContent = resultado.email;
+        icone.className = "bi bi-eye-slash";
+    });
+</script>
 </section>
 </html>

@@ -8,6 +8,7 @@ public record PerguntaSessaoDTO(
         int totalPerguntas,
         int duracaoMinutos,
         long segundosRestantes,
+        long prazoFinalEpochMillis,
         String enunciado,
         String respostaEstudante,
         String gabarito,

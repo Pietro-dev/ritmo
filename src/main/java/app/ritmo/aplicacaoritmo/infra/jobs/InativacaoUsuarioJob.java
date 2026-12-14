@@ -24,12 +24,8 @@ public class InativacaoUsuarioJob {
         log.info("Job de reativação automática iniciado.");
         try {
             LocalDateTime agora = LocalDateTime.now(clock);
-            int reativados = 0;
-            var usuariosExpirados = usuarioRepository.findAll().stream()
-                    .filter(usuario -> usuario.getStatus() == StatusCadastro.INATIVO)
-                    .filter(usuario -> usuario.getInativadoAte() != null)
-                    .filter(usuario -> !agora.isBefore(usuario.getInativadoAte()))
-                    .toList();
+            var usuariosExpirados = usuarioRepository
+                    .findByStatusAndInativadoAteLessThanEqual(StatusCadastro.INATIVO, agora);
 
             for (var usuario : usuariosExpirados) {
                 usuario.setStatus(StatusCadastro.ATIVO);
@@ -38,7 +34,7 @@ public class InativacaoUsuarioJob {
                 usuario.setInativadoAte(null);
             }
 
-            reativados = usuariosExpirados.size();
+            int reativados = usuariosExpirados.size();
             usuarioRepository.flush();
             log.info("Job de reativação automática concluído: {} usuário(s) reativado(s).", reativados);
         } catch (Exception ex) {

@@ -45,6 +45,7 @@ class DashboardServiceTest {
                 .thenReturn(resumoSessoes);
         when(resumoSessoes.getSessoesConcluidas()).thenReturn(3L);
         when(resumoSessoes.getMinutosPlanejados()).thenReturn(45L);
+        when(resumoSessoes.getSegundosReais()).thenReturn(2700L);
         when(sessoes.desempenhoPorDisciplina(usuarioId, inicioPeriodo, fimPeriodo))
                 .thenReturn(List.of(desempenho));
         when(sessoes.desempenhoPorTopico(usuarioId, inicioPeriodo, fimPeriodo))
@@ -71,6 +72,7 @@ class DashboardServiceTest {
 
         assertEquals(3L, resultado.sessoesConcluidas());
         assertEquals(45L, resultado.minutosPlanejados());
+        assertEquals(45L, resultado.minutosReais());
         assertEquals(5L, resultado.perguntasAvaliadas());
         assertEquals(4L, resultado.revisoesPendentes());
         assertEquals(2L, resultado.revisoesDisponiveis());

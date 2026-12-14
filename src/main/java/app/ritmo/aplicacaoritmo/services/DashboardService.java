@@ -52,6 +52,7 @@ public class DashboardService {
         return new ResumoDashboardDTO(
                 valor(sessoes.getSessoesConcluidas()),
                 valor(sessoes.getMinutosPlanejados()),
+                valor(sessoes.getSegundosReais()) / 60,
                 faceis + dificeis + naoLembrei,
                 faceis,
                 dificeis,

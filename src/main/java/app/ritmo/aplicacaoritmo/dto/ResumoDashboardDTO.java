@@ -5,6 +5,7 @@ import java.util.List;
 public record ResumoDashboardDTO(
         long sessoesConcluidas,
         long minutosPlanejados,
+        long minutosReais,
         long perguntasAvaliadas,
         long faceis,
         long dificeis,

@@ -11,8 +11,31 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
+    @Modifying
+    @Query(value = """
+            UPDATE auditorias
+            SET usuario_email = NULL, usuario_email_hash = NULL, usuario_anonimizado = TRUE
+            WHERE usuario_email_hash = :emailHash
+            """, nativeQuery = true)
+    int anonimizarPorEmailHash(@Param("emailHash") String emailHash);
+
+    Optional<Auditoria> findByIdAndUsuarioEmailHashIsNotNull(Long id);
+
+    @Modifying
+    @Query(value = """
+            UPDATE auditorias
+            SET usuario_email = NULL,
+                usuario_email_hash = NULL,
+            usuario_anonimizado = TRUE,
+                descricao = 'Registro relacionado a conta excluída.',
+                target_user_id = NULL
+            WHERE actor_id = :usuarioId OR target_user_id = :usuarioId
+            """, nativeQuery = true)
+    int anonimizarPorUsuarioId(@Param("usuarioId") Long usuarioId);
+
     long deleteByUsuarioEmailHash(String usuarioEmailHash);
 
     default long deleteByUsuarioEmailIgnoreCase(String usuarioEmail) {

@@ -81,7 +81,7 @@ class TopicoServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.CRIAR_TOPICO,
-                "Tópico criado na niscipina: matemática"
+                "Criou tópico 'Álgebra' na disciplina 'Matemática'."
         );
     }
 
@@ -135,7 +135,7 @@ class TopicoServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.ATUALIZAR_TOPICO,
-                "Atualizou um tópico da disciplina: matemática (nome anterior: álgebra)"
+                "Atualizou tópico 'Álgebra' para 'Geometria' na disciplina 'Matemática'."
         );
 
         when(topicoRepository.existsByDisciplina_IdAndNomeIgnoreCaseAndIdNot(
@@ -161,7 +161,7 @@ class TopicoServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.EXCLUIR_TOPICO,
-                "Excluiu um tópico da disciplina: matemática"
+                "Excluiu tópico 'Álgebra' da disciplina 'Matemática'."
         );
     }
 

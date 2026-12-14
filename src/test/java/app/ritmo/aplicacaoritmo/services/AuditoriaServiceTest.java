@@ -5,6 +5,7 @@ import app.ritmo.aplicacaoritmo.domain.Auditoria;
 import app.ritmo.aplicacaoritmo.dto.AuditoriaOutputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
 import app.ritmo.aplicacaoritmo.repositories.AuditoriaRepository;
+import app.ritmo.aplicacaoritmo.repositories.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
@@ -32,7 +33,7 @@ class AuditoriaServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(AuditoriaRepository.class);
-        service = new AuditoriaService(repository);
+        service = new AuditoriaService(repository, mock(UsuarioRepository.class));
     }
 
     @Test
@@ -76,7 +77,7 @@ class AuditoriaServiceTest {
 
         assertEquals(1, resultado.getTotalElements());
         AuditoriaOutputDTO dto = resultado.getContent().getFirst();
-        assertEquals("aluno@example.com", dto.usuarioEmail());
+        assertEquals("al***@ex***.com", dto.usuarioEmailMascarado());
         assertEquals(AcaoAuditoria.LOGIN, dto.acao());
         verify(repository).pesquisar(
                 EmailHash.of("aluno@example.com"),
