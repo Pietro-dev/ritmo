@@ -59,7 +59,11 @@ public class AuthController {
 
     @GetMapping("/cadastro")
     public String exibirTriagem(Model model, HttpServletRequest request, HttpServletResponse response) {
-        if (estadoMenor(request, response) != EstadoMenor.NENHUM) {
+        EstadoMenor estado = estadoMenor(request, response);
+        if (estado == EstadoMenor.CONCLUIDO) {
+            return "redirect:/login?verificacaoEnviada";
+        }
+        if (estado != EstadoMenor.NENHUM) {
             return "redirect:/cadastro/dados";
         }
         model.addAttribute("triagemEtariaDTO", new TriagemEtariaDTO(null));
@@ -75,7 +79,11 @@ public class AuthController {
             Model model
     ) {
         HttpSession session = request.getSession(true);
-        if (estadoMenor(request, response) != EstadoMenor.NENHUM) {
+        EstadoMenor estado = estadoMenor(request, response);
+        if (estado == EstadoMenor.CONCLUIDO) {
+            return "redirect:/login?verificacaoEnviada";
+        }
+        if (estado != EstadoMenor.NENHUM) {
             return "redirect:/cadastro/dados";
         }
         if (!result.hasErrors() && dto.dataNascimento().isAfter(LocalDate.now())) {
@@ -98,7 +106,11 @@ public class AuthController {
 
     @GetMapping("/cadastro/dados")
     public String exibirDadosCadastro(Model model, HttpServletRequest request, HttpServletResponse response) {
+
         EstadoMenor estado = estadoMenor(request, response);
+        if (estado == EstadoMenor.CONCLUIDO) {
+            return "redirect:/login?verificacaoEnviada";
+        }
         if (estado == EstadoMenor.PENDENTE) {
             return "cadastro-aguardando";
         }
@@ -106,6 +118,7 @@ public class AuthController {
         if (session == null || !Boolean.TRUE.equals(session.getAttribute(CADASTRO_INICIADO))) {
             return "redirect:/cadastro";
         }
+
         model.addAttribute("usuarioInputDTO", new UsuarioInputDTO("", "", "", "", false));
         model.addAttribute("menorIdentificado", Boolean.TRUE.equals(session.getAttribute(MENOR_IDENTIFICADO)));
         return "cadastro-dados";
@@ -120,6 +133,9 @@ public class AuthController {
             Model model
     ) {
         EstadoMenor estado = estadoMenor(request, response);
+        if (estado == EstadoMenor.CONCLUIDO) {
+            return "redirect:/login?verificacaoEnviada";
+        }
         if (estado == EstadoMenor.PENDENTE) {
             return "redirect:/cadastro/dados";
         }
@@ -184,8 +200,11 @@ public class AuthController {
                         limparTriagem(request.getSession(false), request, response);
                         return EstadoMenor.NENHUM;
                     }
-                    if (clock.instant().getEpochSecond() < expiracao
-                            && !cadastroService.autorizacaoParentalConcluida(jti)) {
+                    if (clock.instant().getEpochSecond() < expiracao) {
+                        if (cadastroService.autorizacaoParentalConcluida(jti)) {
+                            limparTriagem(request.getSession(false), request, response);
+                            return EstadoMenor.CONCLUIDO;
+                        }
                         marcarMenor(request);
                         return EstadoMenor.PENDENTE;
                     }
@@ -227,7 +246,7 @@ public class AuthController {
     }
 
     private enum EstadoMenor {
-        NENHUM, TRIAGEM, PENDENTE
+        NENHUM, TRIAGEM, PENDENTE, CONCLUIDO
     }
 
     @GetMapping("/termos-de-uso")

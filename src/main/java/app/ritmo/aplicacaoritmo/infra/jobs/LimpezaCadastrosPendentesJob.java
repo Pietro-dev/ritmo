@@ -28,9 +28,11 @@ public class LimpezaCadastrosPendentesJob {
                 .findByFinalidadeAndExpiresAtBeforeAndUsuarioIdIsNotNull("VALIDAR_EMAIL", agora);
         int cadastrosRemovidos = 0;
         for (var token : tokensExpirados) {
-            var usuario = usuarioRepository.findById(token.getUsuarioId());
+            var usuario = usuarioRepository.buscarPorIdComBloqueio(token.getUsuarioId());
             if (usuario.isPresent()
-                    && usuario.get().getStatus() == StatusCadastro.PENDENTE_VERIFICACAO_EMAIL) {
+                    && usuario.get().getStatus() == StatusCadastro.PENDENTE_VERIFICACAO_EMAIL
+                    && !tokenRepository.existsByUsuarioIdAndFinalidadeAndExpiresAtAfter(
+                            token.getUsuarioId(), "VALIDAR_EMAIL", agora)) {
                 usuarioRepository.delete(usuario.get());
                 cadastrosRemovidos++;
             }

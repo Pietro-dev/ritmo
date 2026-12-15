@@ -14,6 +14,7 @@
 
                     <div th:if="${confirmado}" class="alert ritmo-alert-sucesso" role="status">E-mail confirmado. Sua conta está ativa e você já pode entrar.</div>
                     <div th:if="${erro}" class="alert ritmo-alert-erro" role="alert" th:text="${erro}"></div>
+                    <p th:if="${erro}"><a th:href="@{/reenviar-confirmacao}">Solicitar novo link de confirmação</a></p>
 
                     <form th:if="${confirmado != true and erro == null}" th:action="@{/confirmar-email}" method="post">
                         <input type="hidden" name="token" th:value="${token}">

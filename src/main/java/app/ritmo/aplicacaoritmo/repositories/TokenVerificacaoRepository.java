@@ -33,6 +33,8 @@ public interface TokenVerificacaoRepository extends JpaRepository<TokenVerificac
 
     int deleteByExpiresAtBefore(LocalDateTime limite);
 
+    boolean existsByUsuarioIdAndFinalidadeAndExpiresAtAfter(Long usuarioId, String finalidade, LocalDateTime instante);
+
     List<TokenVerificacao> findByFinalidadeAndExpiresAtBeforeAndUsuarioIdIsNotNull(
             String finalidade,
             LocalDateTime limite

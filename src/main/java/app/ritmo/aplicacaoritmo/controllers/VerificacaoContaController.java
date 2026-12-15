@@ -3,8 +3,10 @@ package app.ritmo.aplicacaoritmo.controllers;
 import app.ritmo.aplicacaoritmo.dto.RedefinirSenhaDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
 import app.ritmo.aplicacaoritmo.services.VerificacaoContaService;
+import app.ritmo.aplicacaoritmo.services.CadastroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 public class VerificacaoContaController {
     private final VerificacaoContaService verificacaoService;
+    private final CadastroService cadastroService;
 
     @GetMapping("/confirmar-email")
     public String exibirConfirmacao(@RequestParam String token, Model model) {
@@ -33,6 +37,22 @@ public class VerificacaoContaController {
             model.addAttribute("erro", ex.getMessage());
         }
         return "confirmar-email";
+    }
+
+    @GetMapping("/reenviar-confirmacao")
+    public String formularioReenvio() {
+        return "reenviar-confirmacao";
+    }
+
+    @PostMapping("/reenviar-confirmacao")
+    public String reenviarConfirmacao(@RequestParam(required = false) String email, Model model) {
+        try {
+            cadastroService.reenviarConfirmacaoEmail(email);
+        } catch (IllegalStateException | org.springframework.mail.MailException ex) {
+            log.error("Não foi possível solicitar o reenvio da confirmação de e-mail.", ex);
+        }
+        model.addAttribute("solicitacaoRecebida", true);
+        return "reenviar-confirmacao";
     }
 
     @GetMapping("/recuperar-senha")

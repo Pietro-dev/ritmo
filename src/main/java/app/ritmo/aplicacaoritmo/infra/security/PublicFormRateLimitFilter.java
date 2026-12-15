@@ -22,7 +22,7 @@ public class PublicFormRateLimitFilter extends OncePerRequestFilter {
     static final Duration JANELA = Duration.ofMinutes(1);
     private static final Set<String> CAMINHOS = Set.of(
             "/login", "/cadastro/triagem", "/cadastro/dados", "/recuperar-senha",
-            "/redefinir-senha", "/autorizar-cadastro", "/confirmar-email"
+            "/redefinir-senha", "/autorizar-cadastro", "/confirmar-email", "/reenviar-confirmacao"
     );
 
     private final ConcurrentHashMap<String, Janela> janelas = new ConcurrentHashMap<>();

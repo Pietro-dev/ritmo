@@ -26,6 +26,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CadastroService {
     public static final String VERSAO_TERMO_MENORES = "menores-v1";
+    private static final Duration VALIDADE_CONFIRMACAO = Duration.ofHours(24);
+    private static final Duration INTERVALO_REENVIO = Duration.ofMinutes(1);
 
     private final UsuarioRepository usuarioRepository;
     private final TokenVerificacaoRepository tokenRepository;
@@ -40,6 +42,7 @@ public class CadastroService {
 
     @Transactional
     public CadastroParentalTokenService.TokenEmitido iniciarCadastroParental(UsuarioInputDTO dto) {
+        // valida dto de cadastro
         validarCadastro(dto);
         if (dto.emailResponsavel() == null || dto.emailResponsavel().isBlank()) {
             throw new NegocioException("Informe o e-mail do responsável legal.");
@@ -48,6 +51,7 @@ public class CadastroService {
             throw new NegocioException("O e-mail do responsável deve ser diferente do e-mail do estudante.");
         }
         String senhaHash = passwordEncoder.encode(dto.senha());
+        // cria o token
         var token = parentalTokenService.emitir(dto, senhaHash);
         String link = publicBaseUrl + "/autorizar-cadastro?token=" + token.valor();
         emailService.enviar(
@@ -81,19 +85,7 @@ public class CadastroService {
                 "Criou uma conta de estudante aguardando confirmação de e-mail."
         );
 
-        String tokenValor = UUID.randomUUID().toString() + "." + UUID.randomUUID();
-        String tokenHash = app.ritmo.aplicacaoritmo.infra.security.TokenDigest.of(tokenValor);
-        LocalDateTime expiraEm = LocalDateTime.now(clock).plus(Duration.ofHours(24));
-        tokenRepository.save(new TokenVerificacao(
-                UUID.randomUUID(), tokenHash, "VALIDAR_EMAIL", usuario.getId(), expiraEm
-        ));
-        emailService.enviar(
-                usuario.getEmail(),
-                "Confirme seu e-mail no Ritmo",
-                "Para ativar sua conta, acesse:\n\n"
-                        + publicBaseUrl + "/confirmar-email?token=" + tokenValor
-                        + "\n\nO link expira em 24 horas."
-        );
+        enviarConfirmacaoEmail(usuario);
     }
 
     @Transactional
@@ -117,7 +109,7 @@ public class CadastroService {
                 dados.email(),
                 dados.senhaHash(),
                 Role.ROLE_ESTUDANTE,
-                StatusCadastro.ATIVO,
+                StatusCadastro.PENDENTE_VERIFICACAO_EMAIL,
                 agoraUtc
         );
         usuarioRepository.save(usuario);
@@ -132,8 +124,42 @@ public class CadastroService {
                 usuario.getEmail(),
                 AcaoAuditoria.CRIAR_CONTA,
                 "Criou uma conta de estudante com autorização do responsável legal (termo "
-                        + VERSAO_TERMO_MENORES + ")."
+                        + VERSAO_TERMO_MENORES + "), aguardando confirmação de e-mail."
         );
+        enviarConfirmacaoEmail(usuario);
+    }
+
+    private void enviarConfirmacaoEmail(Usuario usuario) {
+        String tokenValor = UUID.randomUUID().toString() + "." + UUID.randomUUID();
+        String tokenHash = app.ritmo.aplicacaoritmo.infra.security.TokenDigest.of(tokenValor);
+        LocalDateTime expiraEm = LocalDateTime.now(clock).plus(VALIDADE_CONFIRMACAO);
+        tokenRepository.save(new TokenVerificacao(
+                UUID.randomUUID(), tokenHash, "VALIDAR_EMAIL", usuario.getId(), expiraEm
+        ));
+        emailService.enviar(
+                usuario.getEmail(),
+                "Confirme seu e-mail no Ritmo",
+                "Para ativar sua conta, acesse:\n\n"
+                        + publicBaseUrl + "/confirmar-email?token=" + tokenValor
+                        + "\n\nO link expira em 24 horas."
+        );
+    }
+
+    @Transactional
+    public void reenviarConfirmacaoEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        Usuario usuario = usuarioRepository.buscarPorEmailHashComBloqueio(EmailHash.of(email)).orElse(null);
+        if (usuario == null || usuario.getStatus() != StatusCadastro.PENDENTE_VERIFICACAO_EMAIL) {
+            return;
+        }
+        LocalDateTime limite = LocalDateTime.now(clock).plus(VALIDADE_CONFIRMACAO).minus(INTERVALO_REENVIO);
+        if (tokenRepository.existsByUsuarioIdAndFinalidadeAndExpiresAtAfter(
+                usuario.getId(), "VALIDAR_EMAIL", limite)) {
+            return;
+        }
+        enviarConfirmacaoEmail(usuario);
     }
 
     public CadastroParentalTokenService.DadosCadastro validarTokenParental(String token) {

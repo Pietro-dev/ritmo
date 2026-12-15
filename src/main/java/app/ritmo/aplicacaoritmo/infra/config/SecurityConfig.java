@@ -46,6 +46,7 @@ public class SecurityConfig {
                         "/politica-de-privacidade",
                         "/autorizar-cadastro",
                         "/confirmar-email",
+                        "/reenviar-confirmacao",
                         "/recuperar-senha",
                         "/redefinir-senha"
                 ).permitAll()

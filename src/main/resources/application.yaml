@@ -44,7 +44,7 @@ app:
   email:
     encryption-key: ${EMAIL_ENCRYPTION_KEY:}
     from: ${SMTP_FROM:}
-  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+  public-base-url: ${APP_PUBLIC_BASE_URL}
 
 ---
 # PERFIL DE DESENVOLVIMENTO

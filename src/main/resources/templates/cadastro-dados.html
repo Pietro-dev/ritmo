@@ -16,7 +16,7 @@
                         <strong>Você tem menos de 12 anos.</strong>
                         Para finalizar o cadastro, é necessário o consentimento de um responsável legal.
                         Informe abaixo o e-mail dele: enviaremos um pedido de autorização e a conta só será
-                        criada depois que ele aceitar.
+                        criada depois que ele aceitar. Para ativá-la, confirme o link enviado ao seu e-mail.
                     </div>
                     <form th:action="@{/cadastro/dados}" th:object="${usuarioInputDTO}" method="post" novalidate>
                         <div class="alert ritmo-alert-erro" role="alert" th:if="${#fields.hasGlobalErrors()}">

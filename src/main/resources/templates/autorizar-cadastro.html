@@ -14,7 +14,8 @@
             <a class="marca-app fs-2 fw-bold text-decoration-none" th:href="@{/login}">ritmo</a>
             <h1 class="h2 fw-bold mt-4">Autorização para criação de conta</h1>
             <div th:if="${autorizado}" class="alert alert-success mt-3">
-                A autorização foi registrada e a conta foi criada. A criança já pode entrar no Ritmo.
+                A autorização foi registrada e a conta foi criada. Para ativá-la, é necessário confirmar
+                o link enviado ao e-mail da criança em até 24 horas.
             </div>
             <div th:if="${erroAutorizacao}" class="alert alert-danger mt-3" th:text="${erroAutorizacao}"></div>
             <div th:if="${autorizado != true and erroAutorizacao == null}">

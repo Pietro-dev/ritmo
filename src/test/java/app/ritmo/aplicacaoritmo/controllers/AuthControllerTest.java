@@ -73,7 +73,7 @@ class AuthControllerTest {
 
         when(cadastroService.autorizacaoParentalConcluida(jti)).thenReturn(true);
         MockHttpServletResponse depois = new MockHttpServletResponse();
-        assertEquals("redirect:/cadastro",
+        assertEquals("redirect:/login?verificacaoEnviada",
                 controller.exibirDadosCadastro(new ExtendedModelMap(), request, depois));
         assertTrue(depois.getHeader("Set-Cookie").contains("Max-Age=0"));
         assertNull(request.getSession().getAttribute(AuthController.MENOR_IDENTIFICADO));
