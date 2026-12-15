@@ -11,7 +11,6 @@ import app.ritmo.aplicacaoritmo.repositories.TokenVerificacaoRepository;
 import app.ritmo.aplicacaoritmo.repositories.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,7 +23,6 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class VerificacaoContaService {
     private static final String VALIDAR_EMAIL = "VALIDAR_EMAIL";
     private static final String RECUPERAR_SENHA = "RECUPERAR_SENHA";
@@ -73,17 +71,13 @@ public class VerificacaoContaService {
                 usuario.getId(),
                 LocalDateTime.now(clock).plus(Duration.ofHours(1))
         ));
-        try {
-            emailService.enviar(
-                    usuario.getEmail(),
-                    "Redefinição de senha do Ritmo",
-                    "Para escolher uma nova senha, acesse:\n\n"
-                            + publicBaseUrl + "/redefinir-senha?token=" + valorToken
-                            + "\n\nO link expira em uma hora e só pode ser usado uma vez."
-            );
-        } catch (IllegalStateException | org.springframework.mail.MailException ex) {
-            log.error("Não foi possível enviar o e-mail de recuperação para o usuário {}.", usuario.getId(), ex);
-        }
+        emailService.enviar(
+                usuario.getEmail(),
+                "Redefinição de senha do Ritmo",
+                "Para escolher uma nova senha, acesse:\n\n"
+                        + publicBaseUrl + "/redefinir-senha?token=" + valorToken
+                        + "\n\nO link expira em uma hora e só pode ser usado uma vez."
+        );
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.SOLICITAR_RECUPERACAO_SENHA,

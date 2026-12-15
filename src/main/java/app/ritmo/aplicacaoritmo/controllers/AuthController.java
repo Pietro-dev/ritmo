@@ -3,6 +3,7 @@ package app.ritmo.aplicacaoritmo.controllers;
 import app.ritmo.aplicacaoritmo.dto.TriagemEtariaDTO;
 import app.ritmo.aplicacaoritmo.dto.UsuarioInputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.exceptions.EnvioEmailException;
 import app.ritmo.aplicacaoritmo.services.CadastroService;
 import app.ritmo.aplicacaoritmo.services.CadastroParentalTokenService;
 import app.ritmo.aplicacaoritmo.services.FraseMotivacionalService;
@@ -170,7 +171,7 @@ public class AuthController {
             cadastroService.iniciarCadastroAdulto(dto);
             limparTriagem(session, request, response);
             return "redirect:/login?verificacaoEnviada";
-        } catch (NegocioException ex) {
+        } catch (NegocioException | EnvioEmailException ex) {
             result.reject("cadastro.invalido", ex.getMessage());
             model.addAttribute("menorIdentificado", menor);
             return "cadastro-dados";

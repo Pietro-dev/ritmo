@@ -13,7 +13,8 @@
                     <p class="text-secondary mb-4">Informe o e-mail da sua conta para receber as instruções.</p>
 
                     <div th:if="${solicitacaoRecebida}" class="alert ritmo-alert-info" role="status">
-                        Se o e-mail estiver cadastrado, enviaremos as instruções.
+                        Se houver uma conta elegível e o envio puder ser realizado, as instruções serão enviadas.
+                        Verifique a pasta de spam e, caso não receba o e-mail, tente novamente mais tarde.
                     </div>
 
                     <form th:unless="${solicitacaoRecebida}" th:action="@{/recuperar-senha}" method="post">

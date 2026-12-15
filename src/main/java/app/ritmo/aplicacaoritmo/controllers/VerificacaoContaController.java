@@ -2,6 +2,7 @@ package app.ritmo.aplicacaoritmo.controllers;
 
 import app.ritmo.aplicacaoritmo.dto.RedefinirSenhaDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.exceptions.EnvioEmailException;
 import app.ritmo.aplicacaoritmo.services.VerificacaoContaService;
 import app.ritmo.aplicacaoritmo.services.CadastroService;
 import jakarta.validation.Valid;
@@ -48,8 +49,8 @@ public class VerificacaoContaController {
     public String reenviarConfirmacao(@RequestParam(required = false) String email, Model model) {
         try {
             cadastroService.reenviarConfirmacaoEmail(email);
-        } catch (IllegalStateException | org.springframework.mail.MailException ex) {
-            log.error("Não foi possível solicitar o reenvio da confirmação de e-mail.", ex);
+        } catch (EnvioEmailException ex) {
+            log.warn("Não foi possível solicitar o reenvio da confirmação de e-mail.");
         }
         model.addAttribute("solicitacaoRecebida", true);
         return "reenviar-confirmacao";
@@ -62,7 +63,11 @@ public class VerificacaoContaController {
 
     @PostMapping("/recuperar-senha")
     public String solicitarRecuperacao(@RequestParam(required = false) String email, Model model) {
-        verificacaoService.solicitarRecuperacao(email);
+        try {
+            verificacaoService.solicitarRecuperacao(email);
+        } catch (EnvioEmailException ex) {
+            log.warn("Não foi possível enviar o e-mail de recuperação de senha.");
+        }
         model.addAttribute("solicitacaoRecebida", true);
         return "recuperar-senha";
     }

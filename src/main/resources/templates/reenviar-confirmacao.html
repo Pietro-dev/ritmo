@@ -14,6 +14,7 @@
                         Se houver uma conta aguardando confirmação e a solicitação puder ser atendida,
                         um link será enviado.
                         Verifique também a pasta de spam.
+                        Se não receber o e-mail, tente novamente mais tarde.
                         Se o cadastro pendente já tiver expirado e sido removido, faça um novo cadastro.
                     </div>
                     <form th:unless="${solicitacaoRecebida}" th:action="@{/reenviar-confirmacao}" method="post">

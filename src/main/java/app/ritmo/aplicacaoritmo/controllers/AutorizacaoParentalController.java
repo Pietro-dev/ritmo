@@ -2,6 +2,7 @@ package app.ritmo.aplicacaoritmo.controllers;
 
 import app.ritmo.aplicacaoritmo.dto.AceiteParentalDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.exceptions.EnvioEmailException;
 import app.ritmo.aplicacaoritmo.services.CadastroParentalTokenService;
 import app.ritmo.aplicacaoritmo.services.CadastroService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -62,7 +63,7 @@ public class AutorizacaoParentalController {
             cadastroService.concluirAutorizacaoParental(dados, request);
             model.addAttribute("autorizado", true);
             return "autorizar-cadastro";
-        } catch (NegocioException ex) {
+        } catch (NegocioException | EnvioEmailException ex) {
             model.addAttribute("erroAutorizacao", ex.getMessage());
             return "autorizar-cadastro";
         }

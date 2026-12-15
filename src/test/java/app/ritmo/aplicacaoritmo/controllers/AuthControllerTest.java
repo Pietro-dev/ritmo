@@ -3,6 +3,7 @@ package app.ritmo.aplicacaoritmo.controllers;
 import app.ritmo.aplicacaoritmo.dto.TriagemEtariaDTO;
 import app.ritmo.aplicacaoritmo.dto.UsuarioInputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
+import app.ritmo.aplicacaoritmo.exceptions.EnvioEmailException;
 import app.ritmo.aplicacaoritmo.services.CadastroParentalTokenService;
 import app.ritmo.aplicacaoritmo.services.CadastroService;
 import app.ritmo.aplicacaoritmo.services.FraseMotivacionalService;
@@ -104,6 +105,19 @@ class AuthControllerTest {
         assertEquals("E-mails devem ser diferentes.", result.getGlobalError().getDefaultMessage());
         assertEquals(true, request.getSession().getAttribute(AuthController.MENOR_IDENTIFICADO));
         assertNull(response.getHeader("Set-Cookie"));
+    }
+
+    @Test
+    void falhaDeEnvioPermiteTentarCadastroNovamente() {
+        UsuarioInputDTO dto = dto("responsavel@example.com");
+        MockHttpServletRequest request = requestMenor();
+        var result = new BeanPropertyBindingResult(dto, "usuarioInputDTO");
+        doThrow(new EnvioEmailException()).when(cadastroService).iniciarCadastroParental(dto);
+
+        assertEquals("cadastro-dados", controller.cadastrar(dto, result, request,
+                new MockHttpServletResponse(), new ExtendedModelMap()));
+        assertEquals("Não foi possível enviar o e-mail. Tente novamente mais tarde.",
+                result.getGlobalError().getDefaultMessage());
     }
 
     private void assertTriagem(LocalDate nascimento, boolean menor) {

@@ -15,21 +15,6 @@ spring:
     suffix: .html
     mode: HTML
     encoding: UTF-8
-  mail:
-    host: ${SMTP_HOST:}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USERNAME:}
-    password: ${SMTP_PASSWORD:}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          connectiontimeout: 5000
-          timeout: 10000
-          writetimeout: 10000
-          starttls:
-            enable: true
-
 server:
   port: ${PORT:8080}
 
@@ -39,11 +24,14 @@ integrations:
   deepl:
     base-url: https://api-free.deepl.com
     auth-key: ${DEEPL_AUTH_KEY:}
+  brevo:
+    api-key: ${BREVO_API_KEY:}
 
 app:
   email:
     encryption-key: ${EMAIL_ENCRYPTION_KEY:}
-    from: ${SMTP_FROM:}
+    from: ${BREVO_FROM:}
+    from-name: ${BREVO_FROM_NAME:Ritmo}
   public-base-url: ${APP_PUBLIC_BASE_URL}
 
 ---
