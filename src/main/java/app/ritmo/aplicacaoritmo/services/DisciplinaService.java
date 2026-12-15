@@ -44,7 +44,7 @@ public class DisciplinaService {
 
         repository.save(disciplina);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.CRIAR_DISCIPLINA, "Criou a disciplina: " + nome);
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.CRIAR_DISCIPLINA, "Criou uma disciplina.");
     }
 
     @Transactional
@@ -78,13 +78,12 @@ public class DisciplinaService {
             );
         }
 
-        String nomeAnterior = disciplina.getNome();
         disciplina.setNome(novoNome);
 
         // Não é obrigatório chamar save: a entidade está gerenciada pela transação.
         repository.save(disciplina);
 
-        auditoriaService.registrar(usuario.getEmail(),AcaoAuditoria.ATUALIZAR_DISCIPLINA,"Alterou a disciplina de " + nomeAnterior + " para " + novoNome);
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.ATUALIZAR_DISCIPLINA, "Alterou uma disciplina.");
     }
 
     @Transactional
@@ -101,8 +100,7 @@ public class DisciplinaService {
         topicoRepository.deleteAll(topicos);
         repository.delete(disciplina);
         
-        auditoriaService.registrar(usuario.getEmail(),AcaoAuditoria.EXCLUIR_DISCIPLINA,"Excluiu a disciplina: " + disciplina.getNome()
-        );
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.EXCLUIR_DISCIPLINA, "Excluiu uma disciplina.");
     }
 
     private Disciplina buscarEntidadeDoUsuario(Long id, Long usuarioId) {

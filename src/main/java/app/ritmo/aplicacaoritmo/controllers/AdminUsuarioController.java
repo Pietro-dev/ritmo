@@ -5,6 +5,7 @@ import app.ritmo.aplicacaoritmo.domain.StatusCadastro;
 import app.ritmo.aplicacaoritmo.dto.InativacaoCadastroInputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
 import app.ritmo.aplicacaoritmo.infra.security.SecurityUtils;
+import app.ritmo.aplicacaoritmo.infra.security.RevelacaoEmailRateLimiter;
 import app.ritmo.aplicacaoritmo.services.AuditoriaService;
 import app.ritmo.aplicacaoritmo.services.UsuarioAdminService;
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ public class AdminUsuarioController {
     private final UsuarioAdminService usuarioAdminService;
     private final AuditoriaService auditoriaService;
     private final SecurityUtils securityUtils;
+    private final RevelacaoEmailRateLimiter revelacaoEmailRateLimiter;
 
     @GetMapping
     public String listar(@RequestParam(required = false) StatusCadastro status, Model model) {
@@ -56,6 +58,7 @@ public class AdminUsuarioController {
     @PostMapping("/{usuarioId}/revelar-email")
     @ResponseBody
     public ResponseEntity<Map<String, String>> revelarEmail(@PathVariable Long usuarioId) {
+        revelacaoEmailRateLimiter.verificar(securityUtils.getUsuarioLogado().getId());
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(Map.of("email", usuarioAdminService.revelarEmail(usuarioId)));

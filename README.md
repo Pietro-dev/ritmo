@@ -88,7 +88,9 @@ As sessões duram 5, 15 ou 30 minutos. Se uma tentativa for interrompida ou expi
 
 O cadastro registra o aceite dos termos e políticas. Senhas são armazenadas com BCrypt e as operações de conteúdo são limitadas aos dados do usuário autenticado. Registros de auditoria anteriores a seis meses são removidos diariamente às 03:00, conforme o fuso horário do servidor. A adequação desse prazo à política institucional e às obrigações legais deve ser confirmada pelo responsável pelo tratamento.
 
-Na tela de login, contas pendentes podem solicitar um novo link de confirmação de e-mail. Cada link vale 24 horas e é permitido um envio por conta a cada minuto. Se não houver link válido, o cadastro pendente é removido na limpeza diária e deve ser iniciado novamente; para crianças, isso inclui uma nova autorização do responsável.
+Na exclusão de uma conta, as auditorias do titular deixam de conter o identificador do ator, o e-mail, seu hash, IP e navegador; registros em que ele era o alvo preservam o administrador executor. Ações, horários, descrições e filtros são mantidos. Descrições históricas podem conter informações pessoais inseridas antes dessa mudança e exigem revisão específica. Novos registros não incluem textos livres de disciplinas, tópicos ou motivos. A revelação de e-mails é limitada a 10 tentativas por administrador por minuto, compartilhadas entre as telas de usuários e auditorias; o contador fica na memória de cada instância e é reiniciado com a aplicação.
+
+Na tela de login, contas pendentes podem solicitar um novo link de confirmação de e-mail. Cada link vale 24 horas. Se não houver link válido, o cadastro pendente é removido na limpeza diária e deve ser iniciado novamente; para crianças, isso inclui uma nova autorização do responsável.
 
 ## Pré-requisitos
 

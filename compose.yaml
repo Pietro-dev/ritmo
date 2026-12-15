@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ritmo
+      POSTGRES_USER: ${DEV_DB_USERNAME:?Configure DEV_DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:?Configure DEV_DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ritmo-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  ritmo-postgres-data:

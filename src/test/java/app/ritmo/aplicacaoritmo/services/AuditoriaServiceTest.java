@@ -2,6 +2,7 @@ package app.ritmo.aplicacaoritmo.services;
 
 import app.ritmo.aplicacaoritmo.domain.AcaoAuditoria;
 import app.ritmo.aplicacaoritmo.domain.Auditoria;
+import app.ritmo.aplicacaoritmo.domain.Usuario;
 import app.ritmo.aplicacaoritmo.dto.AuditoriaOutputDTO;
 import app.ritmo.aplicacaoritmo.exceptions.NegocioException;
 import app.ritmo.aplicacaoritmo.repositories.AuditoriaRepository;
@@ -77,7 +78,7 @@ class AuditoriaServiceTest {
 
         assertEquals(1, resultado.getTotalElements());
         AuditoriaOutputDTO dto = resultado.getContent().getFirst();
-        assertEquals("al***@ex***.com", dto.usuarioEmailMascarado());
+        assertEquals("a***@***.com", dto.usuarioEmailMascarado());
         assertEquals(AcaoAuditoria.LOGIN, dto.acao());
         verify(repository).pesquisar(
                 EmailHash.of("aluno@example.com"),
@@ -103,5 +104,18 @@ class AuditoriaServiceTest {
                         pageable
                 )
         );
+    }
+
+    @Test
+    void desvinculaAtorEAlvoSeparadamenteAoExcluirConta() {
+        Usuario usuario = new Usuario();
+        usuario.setId(42L);
+        usuario.setEmail("pessoa@example.com");
+
+        service.anonimizarUsuario(usuario);
+
+        var ordem = org.mockito.Mockito.inOrder(repository);
+        ordem.verify(repository).anonimizarAtor(42L, EmailHash.of("pessoa@example.com"));
+        ordem.verify(repository).removerAlvoExcluido(42L);
     }
 }

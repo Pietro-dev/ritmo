@@ -187,15 +187,14 @@ class CadastroServiceTest {
     }
 
     @Test
-    void impedeReenvioEmMenosDeUmMinuto() {
-        usuarioParaReenvio(StatusCadastro.PENDENTE_VERIFICACAO_EMAIL);
-        when(tokenRepository.existsByUsuarioIdAndFinalidadeAndExpiresAtAfter(
-                42L, "VALIDAR_EMAIL", LocalDateTime.of(2026, 1, 2, 11, 59))).thenReturn(true);
+    void permiteReenviosConsecutivosParaContaPendente() {
+        Usuario usuario = usuarioParaReenvio(StatusCadastro.PENDENTE_VERIFICACAO_EMAIL);
 
         service.reenviarConfirmacaoEmail("estudante@example.com");
+        service.reenviarConfirmacaoEmail("estudante@example.com");
 
-        verify(tokenRepository, never()).save(any(TokenVerificacao.class));
-        verify(emailService, never()).enviar(any(), any(), any());
+        verify(tokenRepository, times(2)).save(any(TokenVerificacao.class));
+        verify(emailService, times(2)).enviar(eq(usuario.getEmail()), eq("Confirme seu e-mail no Ritmo"), any());
     }
 
     @Test

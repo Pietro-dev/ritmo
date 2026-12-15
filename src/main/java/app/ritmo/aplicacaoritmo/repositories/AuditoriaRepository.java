@@ -14,27 +14,27 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
-    @Modifying
-    @Query(value = """
-            UPDATE auditorias
-            SET usuario_email = NULL, usuario_email_hash = NULL, usuario_anonimizado = TRUE
-            WHERE usuario_email_hash = :emailHash
-            """, nativeQuery = true)
-    int anonimizarPorEmailHash(@Param("emailHash") String emailHash);
-
     Optional<Auditoria> findByIdAndUsuarioEmailHashIsNotNull(Long id);
 
-    @Modifying
+    @Modifying(flushAutomatically = true)
     @Query(value = """
             UPDATE auditorias
             SET usuario_email = NULL,
                 usuario_email_hash = NULL,
-            usuario_anonimizado = TRUE,
-                descricao = 'Registro relacionado a conta excluída.',
-                target_user_id = NULL
-            WHERE actor_id = :usuarioId OR target_user_id = :usuarioId
+                usuario_anonimizado = TRUE,
+                actor_id = NULL,
+                ip = NULL,
+                user_agent = NULL
+            WHERE actor_id = :usuarioId OR usuario_email_hash = :emailHash
             """, nativeQuery = true)
-    int anonimizarPorUsuarioId(@Param("usuarioId") Long usuarioId);
+    int anonimizarAtor(@Param("usuarioId") Long usuarioId, @Param("emailHash") String emailHash);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE auditorias SET target_user_id = NULL
+            WHERE target_user_id = :usuarioId
+            """, nativeQuery = true)
+    int removerAlvoExcluido(@Param("usuarioId") Long usuarioId);
 
     long deleteByUsuarioEmailHash(String usuarioEmailHash);
 

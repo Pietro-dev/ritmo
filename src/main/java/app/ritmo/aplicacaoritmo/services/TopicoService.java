@@ -61,7 +61,7 @@ public class TopicoService {
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.CRIAR_TOPICO,
-                "Criou tópico '" + capitalizar(topico.getNome()) + "' na disciplina '" + capitalizar(disciplina.getNome()) + "'."
+                "Criou um tópico."
         );
 
     }
@@ -95,15 +95,13 @@ public class TopicoService {
             throw new EntidadeDuplicadaException("Já existe um tópico com esse nome nesta disciplina.");
         }
 
-        String nomeAnterior = topico.getNome();
         topico.setNome(novoNome);
         topicoRepository.save(topico);
 
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.ATUALIZAR_TOPICO,
-                "Atualizou tópico '" + capitalizar(nomeAnterior) + "' para '" + capitalizar(topico.getNome())
-                        + "' na disciplina '" + capitalizar(topico.getDisciplina().getNome()) + "'."
+                "Atualizou um tópico."
         );
     }
 
@@ -111,16 +109,13 @@ public class TopicoService {
     public void excluir(Long disciplinaId, Long topicoId) {
         Usuario usuario = usuarioLogado();
         Topico topico = buscarTopicoDoUsuario(disciplinaId, topicoId, usuario.getId());
-        String nomeDisciplina = capitalizar(topico.getDisciplina().getNome());
-        String nomeTopico = capitalizar(topico.getNome());
-
         perguntaRepository.deleteByTopico_Id(topicoId);
         topicoRepository.delete(topico);
 
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.EXCLUIR_TOPICO,
-                "Excluiu tópico '" + nomeTopico + "' da disciplina '" + nomeDisciplina + "'."
+                "Excluiu um tópico."
         );
     }
 

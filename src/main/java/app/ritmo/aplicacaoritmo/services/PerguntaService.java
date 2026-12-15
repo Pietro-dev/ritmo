@@ -45,7 +45,7 @@ public class PerguntaService {
         Pergunta pergunta = new Pergunta(normalizarTexto(dto.enunciado()), normalizarTexto(dto.gabarito()), topico);
         perguntaRepository.save(pergunta);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.CRIAR_PERGUNTA, "Criou uma pergunta no tópico: " + topico.getNome());
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.CRIAR_PERGUNTA, "Criou uma pergunta.");
     }
 
     @Transactional
@@ -79,7 +79,7 @@ public class PerguntaService {
         pergunta.setGabarito(normalizarTexto(dto.gabarito()));
         perguntaRepository.save(pergunta);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.ATUALIZAR_PERGUNTA, "Atualizou uma pergunta no tópico: " + pergunta.getTopico().getNome());
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.ATUALIZAR_PERGUNTA, "Atualizou uma pergunta.");
     }
 
     @Transactional
@@ -87,12 +87,9 @@ public class PerguntaService {
         Usuario usuario = usuarioLogado();
         exigirSessaoSemAtividade(usuario);
         Pergunta pergunta = buscarPerguntaDoUsuario(disciplinaId, topicoId, perguntaId, usuario.getId());
-        String nomeTopico = pergunta.getTopico().getNome();
-
         perguntaRepository.delete(pergunta);
 
-        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.EXCLUIR_PERGUNTA, "Excluiu uma pergunta do tópico: " + nomeTopico
-        );
+        auditoriaService.registrar(usuario.getEmail(), AcaoAuditoria.EXCLUIR_PERGUNTA, "Excluiu uma pergunta.");
     }
 
     /*

@@ -71,12 +71,11 @@ public class UsuarioAdminService {
         usuario.setInativadoEm(LocalDateTime.now(clock));
         usuario.setInativadoAte(dto.inativadoAte());
         usuarioRepository.save(usuario);
-        auditoriaService.registrar(
+        auditoriaService.registrarComDetalhes(
                 securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.INATIVAR_CADASTRO,
-                "Inativou o cadastro " + EmailMask.mask(usuario.getEmail())
-                        + ". Motivo: " + dto.motivo().trim()
-                        + ". Inativo ate: " + dto.inativadoAte()
+                "Inativou um cadastro até " + dto.inativadoAte() + ".",
+                null, usuario, null, null
         );
     }
 
@@ -91,10 +90,11 @@ public class UsuarioAdminService {
         usuario.setInativadoEm(null);
         usuario.setInativadoAte(null);
         usuarioRepository.save(usuario);
-        auditoriaService.registrar(
+        auditoriaService.registrarComDetalhes(
                 securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.REATIVAR_CADASTRO,
-                "Reativou o cadastro " + EmailMask.mask(usuario.getEmail()) + "."
+                "Reativou um cadastro.",
+                null, usuario, null, null
         );
     }
 
@@ -110,10 +110,11 @@ public class UsuarioAdminService {
 
         usuario.setRole(Role.ROLE_ADMIN);
         usuarioRepository.save(usuario);
-        auditoriaService.registrar(
+        auditoriaService.registrarComDetalhes(
                 securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.PROMOVER_ADMINISTRADOR,
-                "Promoveu " + EmailMask.mask(usuario.getEmail()) + " a administrador."
+                "Promoveu um usuário a administrador.",
+                null, usuario, null, null
         );
     }
 
@@ -130,30 +131,27 @@ public class UsuarioAdminService {
         }
 
         String administradorEmail = securityUtils.getUsuarioLogado().getEmail();
-        auditoriaService.anonimizarUsuario(usuario);
-        usuarioRepository.delete(usuario);
         auditoriaService.registrarComDetalhes(
                 administradorEmail,
                 AcaoAuditoria.EXCLUIR_CADASTRO,
                 "Excluiu permanentemente um cadastro.",
                 null,
-                null,
+                usuario,
                 null,
                 null
         );
+        auditoriaService.anonimizarUsuario(usuario);
+        usuarioRepository.delete(usuario);
     }
 
     @Transactional
     public String revelarEmail(Long usuarioId) {
         Usuario usuario = buscar(usuarioId);
         Usuario administrador = securityUtils.getUsuarioLogado();
-        String administradorMascarado = EmailMask.mask(administrador.getEmail());
-        String usuarioMascarado = EmailMask.mask(usuario.getEmail());
         auditoriaService.registrarComDetalhes(
                 administrador.getEmail(),
                 AcaoAuditoria.REVELAR_EMAIL,
-                "Administrador (" + administradorMascarado + ") visualizou o e-mail do usuário ("
-                        + usuarioMascarado + ").",
+                "Administrador visualizou o e-mail de um usuário.",
                 null,
                 usuario,
                 null,

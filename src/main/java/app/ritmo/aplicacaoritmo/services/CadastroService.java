@@ -27,7 +27,6 @@ import java.util.UUID;
 public class CadastroService {
     public static final String VERSAO_TERMO_MENORES = "menores-v1";
     private static final Duration VALIDADE_CONFIRMACAO = Duration.ofHours(24);
-    private static final Duration INTERVALO_REENVIO = Duration.ofMinutes(1);
 
     private final UsuarioRepository usuarioRepository;
     private final TokenVerificacaoRepository tokenRepository;
@@ -152,11 +151,6 @@ public class CadastroService {
         }
         Usuario usuario = usuarioRepository.buscarPorEmailHashComBloqueio(EmailHash.of(email)).orElse(null);
         if (usuario == null || usuario.getStatus() != StatusCadastro.PENDENTE_VERIFICACAO_EMAIL) {
-            return;
-        }
-        LocalDateTime limite = LocalDateTime.now(clock).plus(VALIDADE_CONFIRMACAO).minus(INTERVALO_REENVIO);
-        if (tokenRepository.existsByUsuarioIdAndFinalidadeAndExpiresAtAfter(
-                usuario.getId(), "VALIDAR_EMAIL", limite)) {
             return;
         }
         enviarConfirmacaoEmail(usuario);

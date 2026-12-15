@@ -1,5 +1,7 @@
 package app.ritmo.aplicacaoritmo.infra.security;
 
+import java.util.Locale;
+
 public final class EmailMask {
 
     private EmailMask() {
@@ -10,27 +12,17 @@ public final class EmailMask {
             return "-";
         }
 
-        String normalizado = email.trim().toLowerCase();
+        String normalizado = email.trim().toLowerCase(Locale.ROOT);
         int separador = normalizado.indexOf('@');
-        if (separador <= 0 || separador == normalizado.length() - 1) {
+        if (separador <= 0 || separador == normalizado.length() - 1
+                || normalizado.indexOf('@', separador + 1) != -1) {
             return "***";
         }
 
-        String local = normalizado.substring(0, separador);
         String dominio = normalizado.substring(separador + 1);
-        String localMascarado = local.length() <= 2
-                ? local.charAt(0) + "*"
-                : local.substring(0, 2) + "***";
-
-        String[] partesDominio = dominio.split("\\.", 2);
-        String dominioRaiz = partesDominio.length > 0 ? partesDominio[0] : dominio;
-        String sufixo = partesDominio.length > 1 ? "." + partesDominio[1] : "";
-
-        String dominioMascarado = dominioRaiz.length() <= 2
-                ? "**"
-                : dominioRaiz.substring(0, 2) + "***";
-
-        return localMascarado + "@" + dominioMascarado + sufixo;
+        int ultimoPonto = dominio.lastIndexOf('.');
+        String sufixo = ultimoPonto > 0 && ultimoPonto < dominio.length() - 1
+                ? dominio.substring(ultimoPonto) : "";
+        return normalizado.substring(0, normalizado.offsetByCodePoints(0, 1)) + "***@***" + sufixo;
     }
 }
-

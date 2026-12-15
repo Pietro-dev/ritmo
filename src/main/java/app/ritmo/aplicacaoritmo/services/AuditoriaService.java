@@ -95,8 +95,8 @@ public class AuditoriaService {
 
     @Transactional
     public void anonimizarUsuario(Usuario usuario) {
-        repository.anonimizarPorUsuarioId(usuario.getId());
-        repository.anonimizarPorEmailHash(EmailHash.of(usuario.getEmail()));
+        repository.anonimizarAtor(usuario.getId(), EmailHash.of(usuario.getEmail()));
+        repository.removerAlvoExcluido(usuario.getId());
     }
 
     @Transactional
@@ -105,14 +105,10 @@ public class AuditoriaService {
                 .orElseThrow(() -> new NegocioException("Não há e-mail disponível para este registro."));
         Usuario alvo = usuarioRepository.findByEmailHash(auditoria.getUsuarioEmailHash())
                 .orElseThrow(() -> new NegocioException("O e-mail deste registro não está mais disponível."));
-        String administradorMascarado = app.ritmo.aplicacaoritmo.infra.security.EmailMask
-                .mask(administradorEmail);
-        String alvoMascarado = app.ritmo.aplicacaoritmo.infra.security.EmailMask.mask(alvo.getEmail());
         registrarComDetalhes(
                 administradorEmail,
                 AcaoAuditoria.REVELAR_EMAIL,
-                "Administrador (" + administradorMascarado + ") visualizou o e-mail do usuário ("
-                        + alvoMascarado + ").",
+                "Administrador visualizou o e-mail de um usuário.",
                 null,
                 alvo,
                 null,

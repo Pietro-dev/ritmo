@@ -47,7 +47,7 @@
                     <td th:text="${usuario.nome}">Nome</td>
                     <td>
                         <div class="d-flex align-items-center gap-1 text-nowrap">
-                            <span th:text="${usuario.emailMascarado}">em***@do***.com</span>
+                            <span th:text="${usuario.emailMascarado}">e***@***.com</span>
                             <form th:action="@{/admin/usuarios/{id}/revelar-email(id=${usuario.id})}"
                                   method="post" class="d-inline" data-revelar-email>
                                 <button class="btn btn-sm btn-link p-0" type="submit"
@@ -127,7 +127,9 @@
             headers: {"Content-Type": "application/x-www-form-urlencoded"}
         });
         if (!response.ok) {
-            window.alert("Não foi possível revelar o e-mail.");
+            window.alert(response.status === 429
+                ? "Limite de revelações atingido. Aguarde um minuto e tente novamente."
+                : "Não foi possível revelar o e-mail.");
             return;
         }
         const resultado = await response.json();

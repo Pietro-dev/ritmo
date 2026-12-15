@@ -88,7 +88,7 @@ class PerguntaCrudServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.CRIAR_PERGUNTA,
-                "Criou uma pergunta no tópico: álgebra"
+                "Criou uma pergunta."
         );
     }
 
@@ -134,7 +134,7 @@ class PerguntaCrudServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.ATUALIZAR_PERGUNTA,
-                "Atualizou uma pergunta no tópico: álgebra"
+                "Atualizou uma pergunta."
         );
     }
 
@@ -152,7 +152,7 @@ class PerguntaCrudServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.EXCLUIR_PERGUNTA,
-                "Excluiu uma pergunta do tópico: álgebra"
+                "Excluiu uma pergunta."
         );
     }
 

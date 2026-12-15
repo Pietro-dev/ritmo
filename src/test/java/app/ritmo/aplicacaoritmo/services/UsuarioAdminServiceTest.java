@@ -1,6 +1,7 @@
 package app.ritmo.aplicacaoritmo.services;
 
 import app.ritmo.aplicacaoritmo.domain.Role;
+import app.ritmo.aplicacaoritmo.domain.AcaoAuditoria;
 import app.ritmo.aplicacaoritmo.domain.StatusCadastro;
 import app.ritmo.aplicacaoritmo.domain.Usuario;
 import app.ritmo.aplicacaoritmo.dto.InativacaoCadastroInputDTO;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.when;
 class UsuarioAdminServiceTest {
     private UsuarioRepository usuarioRepository;
     private UsuarioAdminService service;
+    private AuditoriaService auditoriaService;
     private Usuario admin;
     private InativacaoCadastroInputDTO dto;
 
@@ -36,9 +38,8 @@ class UsuarioAdminServiceTest {
         usuarioRepository = mock(UsuarioRepository.class);
         SecurityUtils securityUtils = mock(SecurityUtils.class);
         Clock clock = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
-        service = new UsuarioAdminService(
-                usuarioRepository, mock(AuditoriaService.class), securityUtils, clock
-        );
+        auditoriaService = mock(AuditoriaService.class);
+        service = new UsuarioAdminService(usuarioRepository, auditoriaService, securityUtils, clock);
         admin = new Usuario("Admin", "admin@example.com", "hash", Role.ROLE_ADMIN,
                 StatusCadastro.ATIVO, LocalDateTime.now());
         admin.setId(1L);
@@ -66,5 +67,37 @@ class UsuarioAdminServiceTest {
         service.inativar(1L, dto);
 
         assertEquals(StatusCadastro.INATIVO, admin.getStatus());
+    }
+
+    @Test
+    void registraExclusaoAntesDeDesvincularOAlvo() {
+        Usuario estudante = new Usuario("Estudante", "estudante@example.com", "hash", Role.ROLE_ESTUDANTE,
+                StatusCadastro.ATIVO, LocalDateTime.now());
+        estudante.setId(2L);
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(estudante));
+
+        service.excluir(2L);
+
+        var ordem = org.mockito.Mockito.inOrder(auditoriaService, usuarioRepository);
+        ordem.verify(auditoriaService).registrarComDetalhes(
+                "admin@example.com", AcaoAuditoria.EXCLUIR_CADASTRO,
+                "Excluiu permanentemente um cadastro.", null, estudante, null, null);
+        ordem.verify(auditoriaService).anonimizarUsuario(estudante);
+        ordem.verify(usuarioRepository).delete(estudante);
+    }
+
+    @Test
+    void naoGravaTextoLivreNaAuditoriaDeInativacao() {
+        Usuario estudante = new Usuario("Estudante", "estudante@example.com", "hash", Role.ROLE_ESTUDANTE,
+                StatusCadastro.ATIVO, LocalDateTime.now());
+        estudante.setId(2L);
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(estudante));
+        var motivo = new InativacaoCadastroInputDTO("Estudante estudante@example.com",
+                LocalDateTime.of(2026, 2, 1, 12, 0));
+
+        service.inativar(2L, motivo);
+
+        verify(auditoriaService).registrarComDetalhes("admin@example.com", AcaoAuditoria.INATIVAR_CADASTRO,
+                "Inativou um cadastro até 2026-02-01T12:00.", null, estudante, null, null);
     }
 }

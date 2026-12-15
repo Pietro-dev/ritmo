@@ -101,7 +101,7 @@
 
                     <td>
                         <div class="d-flex align-items-center gap-1 text-nowrap">
-                            <span th:text="${auditoria.usuarioEmailMascarado}">ad***@em***.com</span>
+                            <span th:text="${auditoria.usuarioEmailMascarado}">a***@***.com</span>
                             <form th:if="${auditoria.usuarioEmailMascarado != 'Usuário excluído'}"
                                   th:action="@{/admin/auditorias/{id}/revelar-email(id=${auditoria.id})}"
                                   method="post" class="d-inline" data-revelar-email>
@@ -175,7 +175,9 @@
                 headers: {"Content-Type": "application/x-www-form-urlencoded"}
             });
             if (!response.ok) {
-                window.alert("Não foi possível revelar o e-mail.");
+                window.alert(response.status === 429
+                    ? "Limite de revelações atingido. Aguarde um minuto e tente novamente."
+                    : "Não foi possível revelar o e-mail.");
                 return;
             }
             const resultado = await response.json();

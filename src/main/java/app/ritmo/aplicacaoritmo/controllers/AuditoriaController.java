@@ -1,12 +1,12 @@
 package app.ritmo.aplicacaoritmo.controllers;
 
 import app.ritmo.aplicacaoritmo.domain.AcaoAuditoria;
+import app.ritmo.aplicacaoritmo.infra.security.SecurityUtils;
+import app.ritmo.aplicacaoritmo.infra.security.RevelacaoEmailRateLimiter;
 import app.ritmo.aplicacaoritmo.services.AuditoriaService;
-import app.ritmo.aplicacaoritmo.infra.security.AuditoriaRateLimiter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +27,8 @@ import java.util.Map;
 public class AuditoriaController {
 
     private final AuditoriaService auditoriaService;
-    private final AuditoriaRateLimiter rateLimiter;
+    private final SecurityUtils securityUtils;
+    private final RevelacaoEmailRateLimiter revelacaoEmailRateLimiter;
 
     @GetMapping
     public String listar(
@@ -35,10 +36,8 @@ public class AuditoriaController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
             @RequestParam(defaultValue = "0") int page,
-            Model model,
-            Authentication authentication
+            Model model
     ) {
-        rateLimiter.verificar(authentication.getName());
         if (inicio != null && fim != null && inicio.isAfter(fim)) {
             model.addAttribute("auditorias", org.springframework.data.domain.Page.empty());
             model.addAttribute("erroFiltro", "A data inicial não pode ser posterior à data final.");
@@ -59,7 +58,7 @@ public class AuditoriaController {
                 + ", fim=" + (fim == null ? "-" : fim)
                 + ", pagina=" + page;
         auditoriaService.registrarComDetalhes(
-                authentication.getName(),
+                securityUtils.getUsuarioLogado().getEmail(),
                 AcaoAuditoria.CONSULTAR_AUDITORIAS,
                 "Administrador consultou os registros de auditoria.",
                 filtros,
@@ -73,12 +72,12 @@ public class AuditoriaController {
 
     @PostMapping("/{auditoriaId}/revelar-email")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> revelarEmail(
-            @PathVariable Long auditoriaId,
-            org.springframework.security.core.Authentication authentication
-    ) {
+    public ResponseEntity<Map<String, String>> revelarEmail(@PathVariable Long auditoriaId) {
+        var administrador = securityUtils.getUsuarioLogado();
+        revelacaoEmailRateLimiter.verificar(administrador.getId());
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(Map.of("email", auditoriaService.revelarEmail(auditoriaId, authentication.getName())));
+                .body(Map.of("email", auditoriaService.revelarEmail(
+                        auditoriaId, administrador.getEmail())));
     }
 }

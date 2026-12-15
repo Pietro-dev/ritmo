@@ -75,7 +75,7 @@ class DisciplinaServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.CRIAR_DISCIPLINA,
-                "Criou a disciplina: matemática"
+                "Criou uma disciplina."
         );
     }
 
@@ -130,7 +130,7 @@ class DisciplinaServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.ATUALIZAR_DISCIPLINA,
-                "Alterou a disciplina de matemática para física"
+                "Alterou uma disciplina."
         );
 
         when(disciplinaRepository.existsByNomeAndUsuarioIdAndIdNot(
@@ -160,7 +160,7 @@ class DisciplinaServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.EXCLUIR_DISCIPLINA,
-                "Excluiu a disciplina: matemática"
+                "Excluiu uma disciplina."
         );
     }
 
