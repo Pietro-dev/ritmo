@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Ritmo'">Ritmo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/ritmo.css(v=3)}">
+</head>
+<body>
+<aside th:fragment="aside" class="col-lg-5 auth-aside ritmo-auth-foreground d-flex flex-column justify-content-between gap-4 p-4 p-lg-5">
+    <a class="marca-app ritmo-auth-link link-underline-opacity-0 fs-2 fw-bold" th:href="@{/login}">ritmo</a>
+    <div class="d-none d-lg-block">
+        <p class="display-6 fw-bold mb-4">Estude em blocos curtos e perceba como você aprende.</p>
+        <div class="d-flex flex-column gap-1 ritmo-auth-grid" aria-hidden="true">
+            <div class="d-flex gap-1">
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-laranja"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-laranja"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-laranja"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-laranja"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-laranja"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-laranja"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+            </div>
+            <div class="d-flex gap-1">
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-roxo"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-roxo"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-roxo"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-roxo"></div>
+                <div class="flex-fill rounded-1 py-3 ritmo-grid-vazio"></div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <span class="badge ritmo-auth-badge ritmo-auth-badge-laranja">Estudar</span>
+            <span class="badge ritmo-auth-badge ritmo-auth-badge-creme">Recordar</span>
+            <span class="badge ritmo-auth-badge ritmo-auth-badge-lima">Refletir</span>
+        </div>
+    </div>
+</aside>
+</body>
+</html>

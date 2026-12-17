@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Autorização de responsável | Ritmo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/ritmo.css}">
+</head>
+<body class="bg-body-tertiary">
+<main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <section class="card border-0 shadow-sm rounded-4 w-100" style="max-width: 720px">
+        <div class="card-body p-4 p-md-5">
+            <a class="marca-app fs-2 fw-bold text-decoration-none" th:href="@{/login}">ritmo</a>
+            <h1 class="h2 fw-bold mt-4">Autorização para criação de conta</h1>
+            <div th:if="${autorizado}" class="alert alert-success mt-3">
+                A autorização foi registrada e a conta foi criada. Para ativá-la, é necessário confirmar
+                o link enviado ao e-mail da criança em até 24 horas.
+            </div>
+            <div th:if="${erroAutorizacao}" class="alert alert-danger mt-3" th:text="${erroAutorizacao}"></div>
+            <div th:if="${autorizado != true and erroAutorizacao == null}">
+                <p>Foi solicitada autorização para criar uma conta para
+                    <strong th:text="${nomeCrianca}">a criança</strong>.</p>
+                <p>Se você autorizar, o Ritmo tratará apenas o nome, o e-mail e a senha
+                    (armazenada como hash BCrypt) para criar a conta e permitir o acesso à plataforma de estudos.
+                    O e-mail do responsável será usado somente para este pedido e não será armazenado na conta.</p>
+                <p>Não armazenamos a data de nascimento. O consentimento será registrado com data e hora,
+                    endereço IP, navegador e a versão do termo, para comprovar a autorização. Você poderá solicitar
+                    a revogação e a exclusão pelo canal de privacidade indicado na
+                    <a th:href="@{/politica-de-privacidade}">Política de Privacidade</a>.</p>
+                <p>Este link é pessoal e só pode ser utilizado uma vez. O prazo de validade é informado no e-mail.</p>
+
+                <details class="card border-0 shadow-sm rounded-4 mb-3">
+                    <summary class="card-body fw-semibold">Ler os Termos de Uso</summary>
+                    <div class="px-4 pb-4 doc-legal" style="max-height: 360px; overflow-y: auto">
+                        <article th:replace="~{termos-de-uso :: conteudo}"></article>
+                    </div>
+                </details>
+                <details class="card border-0 shadow-sm rounded-4 mb-4">
+                    <summary class="card-body fw-semibold">Ler a Política de Privacidade</summary>
+                    <div class="px-4 pb-4 doc-legal" style="max-height: 360px; overflow-y: auto">
+                        <article th:replace="~{politica-de-privacidade :: conteudo}"></article>
+                    </div>
+                </details>
+                <form th:action="@{/autorizar-cadastro}" th:object="${aceiteParentalDTO}" method="post">
+                    <input type="hidden" th:field="*{token}">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" th:field="*{consentimentoExpresso}"
+                               id="consentimentoExpresso">
+                        <label class="form-check-label" for="consentimentoExpresso">
+                            Declaro ser responsável legal, li os Termos de Uso e a Política de Privacidade e autorizo expressamente o tratamento dos dados descritos
+                            e a criação desta conta, considerando o melhor interesse da criança.
+                        </label>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('consentimentoExpresso')}"
+                             th:errors="*{consentimentoExpresso}"></div>
+                    </div>
+                    <button class="btn btn-ritmo-primary btn-lg w-100" type="submit">Autorizar e criar conta</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

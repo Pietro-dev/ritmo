@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/auth :: head('Confirmar e-mail')}"></head>
+<body class="auth-page">
+<div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+        <aside th:replace="~{fragments/auth :: aside}"></aside>
+
+        <main class="col-lg-7 auth-main d-flex align-items-center justify-content-center p-4">
+            <div class="row w-100 justify-content-center">
+                <div class="col-12 col-md-8 col-lg-10 col-xl-8">
+                    <h1 class="fw-bold mb-1">Confirmar e-mail</h1>
+                    <p class="text-secondary mb-4" th:if="${confirmado != true and erro == null}">Confirme o endereço de e-mail para ativar sua conta.</p>
+
+                    <div th:if="${confirmado}" class="alert ritmo-alert-sucesso" role="status">E-mail confirmado. Sua conta está ativa e você já pode entrar.</div>
+                    <div th:if="${erro}" class="alert ritmo-alert-erro" role="alert" th:text="${erro}"></div>
+                    <p th:if="${erro}"><a th:href="@{/reenviar-confirmacao}">Solicitar novo link de confirmação</a></p>
+
+                    <form th:if="${confirmado != true and erro == null}" th:action="@{/confirmar-email}" method="post">
+                        <input type="hidden" name="token" th:value="${token}">
+                        <button type="submit" class="btn btn-ritmo-primary btn-lg w-100">Confirmar e-mail</button>
+                    </form>
+
+                    <p class="text-secondary mt-4 mb-0"><a class="fw-semibold" th:href="@{/login}">Ir para o login</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

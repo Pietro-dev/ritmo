@@ -5,10 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Termos de Uso | Ritmo</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/ritmo.css}">
 </head>
 <body class="bg-body-tertiary">
 
-<nav class="navbar navbar-expand-md bg-dark" data-bs-theme="dark">
+<nav class="navbar navbar-expand-md ritmo-navbar" data-bs-theme="dark">
     <div class="container">
         <a class="navbar-brand fw-bold fs-3" th:href="@{/}">ritmo</a>
         <ul class="nav nav-pills gap-1">
@@ -24,7 +28,7 @@
 
             <header class="mb-4">
                 <h1 class="fw-bold mb-2">Termos de Uso</h1>
-                <p class="text-secondary mb-3">Última atualização: 23 de setembro de 2026</p>
+                <p class="text-secondary mb-3">Última atualização: 11 de dezembro de 2026 · Versão dos termos para crianças: <strong>menores-v1</strong></p>
                 <div class="d-flex flex-wrap gap-2">
                     <span class="badge rounded-pill text-bg-light border">Projeto Final de Curso · UMC</span>
                 </div>
@@ -49,6 +53,7 @@
                     <ol class="mb-0 ps-3">
                         <li><a href="#aceitacao">Aceitação e objeto</a></li>
                         <li><a href="#credenciais">Condições de acesso e responsabilidade pelas credenciais</a></li>
+                        <li><a href="#criancas-termos">Contas de crianças menores de 12 anos</a></li>
                         <li><a href="#propriedade">Propriedade do conteúdo e uso proibido</a></li>
                         <li><a href="#carater-academico">Caráter acadêmico e disponibilidade</a></li>
                         <li><a href="#encerramento">Encerramento de conta</a></li>
@@ -56,7 +61,7 @@
                 </div>
             </nav>
 
-            <article>
+            <article th:fragment="conteudo">
                 <section id="aceitacao" class="mb-5">
                     <h2 class="h4 fw-bold mb-3">1. Aceitação e objeto</h2>
                     <p class="mb-0">
@@ -76,16 +81,35 @@
                             sua senha de acesso.
                         </li>
                         <li>
-                            <strong>Menores de idade:</strong> a plataforma destina-se a fins educacionais. A
-                            utilização por menores de idade deve ser supervisionada pelos pais ou responsáveis
-                            legais, em conformidade com o princípio do melhor interesse da criança e do
-                            adolescente.
+                            <strong>Menores de idade:</strong> a plataforma destina-se a fins educacionais e seu tratamento de dados observa o melhor interesse da criança e do adolescente (Art. 14 da LGPD). Para crianças com menos de 12 anos, o cadastro somente é efetivado mediante autorização prévia e expressa de pelo menos um dos pais ou responsável legal.
                         </li>
                     </ul>
                 </section>
 
+                <section id="criancas-termos" class="mb-5">
+                    <h2 class="h4 fw-bold mb-3">3. Contas de crianças menores de 12 anos</h2>
+                    <p>
+                        Para criar conta de criança menor de 12 anos, o Ritmo solicita somente nome,
+                        e-mail e senha da criança, além do e-mail do responsável legal para encaminhar
+                        o pedido de autorização. A data de nascimento é utilizada apenas na triagem e não é
+                        armazenada.
+                    </p>
+                    <p>
+                        A conta só será criada após o responsável legal receber as informações sobre o tratamento
+                        e marcar expressamente a autorização. O e-mail do responsável é usado somente para enviar
+                        o link e não é salvo no cadastro. Após a autorização, o e-mail da criança deve ser
+                        confirmado em até 24 horas para ativar a conta. A senha é guardada como hash BCrypt.
+                    </p>
+                    <p class="mb-0">
+                        O responsável pode revogar a autorização ou solicitar acesso, correção ou exclusão dos
+                        dados pelo canal de privacidade indicado na
+                        <a th:href="@{/politica-de-privacidade}">Política de Privacidade</a>. A revogação impede
+                        novos tratamentos baseados no consentimento, ressalvadas as hipóteses legais de retenção.
+                    </p>
+                </section>
+
                 <section id="propriedade" class="mb-5">
-                    <h2 class="h4 fw-bold mb-3">3. Propriedade do conteúdo e uso proibido</h2>
+                    <h2 class="h4 fw-bold mb-3">4. Propriedade do conteúdo e uso proibido</h2>
                     <ul class="mb-3">
                         <li><strong>Autoria do estudante:</strong> as disciplinas e conteúdos cadastrados pertencem exclusivamente ao estudante que os criou.</li>
                         <li><strong>Uso individual:</strong> a plataforma opera como uma ferramenta privada de estudos, não realizando o compartilhamento público de conteúdos entre os usuários.</li>
@@ -103,7 +127,7 @@
                 </section>
 
                 <section id="carater-academico" class="mb-5">
-                    <h2 class="h4 fw-bold mb-3">4. Caráter acadêmico e disponibilidade</h2>
+                    <h2 class="h4 fw-bold mb-3">5. Caráter acadêmico e disponibilidade</h2>
                     <p class="mb-0">
                         Por tratar-se de um sistema desenvolvido no âmbito de um Projeto Final de Curso (PFC) na
                         Universidade Mogi das Cruzes (UMC), o serviço é disponibilizado "como está", podendo
@@ -113,7 +137,7 @@
                 </section>
 
                 <section id="encerramento" class="mb-5">
-                    <h2 class="h4 fw-bold mb-3">5. Encerramento de conta</h2>
+                    <h2 class="h4 fw-bold mb-3">6. Encerramento de conta</h2>
                     <p class="mb-0">
                         O usuário pode encerrar sua conta a qualquer momento na plataforma, resultando no descarte
                         imediato dos seus dados acadêmicos, ressalvadas as obrigações legais de retenção de
@@ -126,12 +150,13 @@
             <hr class="my-5">
 
             <p class="text-secondary">
-                <a th:href="@{/cadastro}">← Voltar ao cadastro</a>
+                <a th:href="@{/cadastro}" onclick="if (history.length > 1) { history.back(); return false; }">← Voltar</a>
             </p>
 
         </div>
     </div>
 </main>
 
+<script th:src="@{/js/ritmo.js}"></script>
 </body>
 </html>

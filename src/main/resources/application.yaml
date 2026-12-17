@@ -2,21 +2,19 @@
 spring:
   application:
     name: ritmo
+  jackson:
+    time-zone: America/Sao_Paulo
   mvc:
     hiddenmethod:
       filter:
         enabled: true
-
-  # Configuração para ativar o perfil padrão como 'dev'
   profiles:
-    active: dev
-
+    default: dev
   thymeleaf:
     prefix: classpath:/templates/
     suffix: .html
     mode: HTML
     encoding: UTF-8
-
 server:
   port: ${PORT:8080}
 
@@ -25,7 +23,16 @@ integrations:
     base-url: http://api.quotable.io
   deepl:
     base-url: https://api-free.deepl.com
-    auth-key: ${DEEPL_AUTH_KEY}
+    auth-key: ${DEEPL_AUTH_KEY:}
+  brevo:
+    api-key: ${BREVO_API_KEY:}
+
+app:
+  email:
+    encryption-key: ${EMAIL_ENCRYPTION_KEY:}
+    from: ${BREVO_FROM:}
+    from-name: ${BREVO_FROM_NAME:Ritmo}
+  public-base-url: ${APP_PUBLIC_BASE_URL}
 
 ---
 # PERFIL DE DESENVOLVIMENTO
@@ -41,13 +48,17 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update # Atualiza as tabelas automaticamente
-    show-sql: true
+      ddl-auto: validate
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
   thymeleaf:
     cache: false
+
+app:
+  admin:
+    senha: ${APP_ADMIN_DEV_SENHA}
 ---
 # PERFIL DE PRODUÇÃO
 spring:
@@ -66,3 +77,7 @@ spring:
     show-sql: false
   thymeleaf:
     cache: true # Mantém cache ativado para máxima performance
+
+app:
+  admin:
+    senha: ${APP_ADMIN_PROD_SENHA}
