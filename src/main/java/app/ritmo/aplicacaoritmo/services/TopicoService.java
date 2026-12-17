@@ -61,7 +61,7 @@ public class TopicoService {
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.CRIAR_TOPICO,
-                "Criou um tópico."
+                "Criou um tópico na disciplina \"" + disciplina.getNome() + "\"."
         );
 
     }
@@ -101,7 +101,7 @@ public class TopicoService {
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.ATUALIZAR_TOPICO,
-                "Atualizou um tópico."
+                "Atualizou um tópico na disciplina \"" + topico.getDisciplina().getNome() + "\"."
         );
     }
 
@@ -109,13 +109,14 @@ public class TopicoService {
     public void excluir(Long disciplinaId, Long topicoId) {
         Usuario usuario = usuarioLogado();
         Topico topico = buscarTopicoDoUsuario(disciplinaId, topicoId, usuario.getId());
+        String nomeDisciplina = topico.getDisciplina().getNome();
         perguntaRepository.deleteByTopico_Id(topicoId);
         topicoRepository.delete(topico);
 
         auditoriaService.registrar(
                 usuario.getEmail(),
                 AcaoAuditoria.EXCLUIR_TOPICO,
-                "Excluiu um tópico."
+                "Excluiu um tópico na disciplina \"" + nomeDisciplina + "\"."
         );
     }
 

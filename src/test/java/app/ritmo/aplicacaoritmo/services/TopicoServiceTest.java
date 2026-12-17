@@ -81,7 +81,7 @@ class TopicoServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.CRIAR_TOPICO,
-                "Criou um tópico."
+                "Criou um tópico na disciplina \"matemática\"."
         );
     }
 
@@ -135,7 +135,7 @@ class TopicoServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.ATUALIZAR_TOPICO,
-                "Atualizou um tópico."
+                "Atualizou um tópico na disciplina \"matemática\"."
         );
 
         when(topicoRepository.existsByDisciplina_IdAndNomeIgnoreCaseAndIdNot(
@@ -161,7 +161,7 @@ class TopicoServiceTest {
         verify(auditoriaService).registrar(
                 "estudante@example.com",
                 AcaoAuditoria.EXCLUIR_TOPICO,
-                "Excluiu um tópico."
+                "Excluiu um tópico na disciplina \"matemática\"."
         );
     }
 

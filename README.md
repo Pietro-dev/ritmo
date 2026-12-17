@@ -6,6 +6,12 @@ Ritmo é uma aplicação web para organizar disciplinas e tópicos e realizar se
 
 O backend segue o padrão MVC organizado em camadas de apresentação (controllers e templates Thymeleaf), negócio (services e DTOs) e persistência (entidades JPA e repositórios Spring Data). O banco é PostgreSQL; o Flyway controla as alterações do schema e o Hibernate valida o mapeamento, sem atualizar o schema automaticamente.
 
+## Integrações externas
+
+A aplicação usa a API transacional do **Brevo** para enviar e-mails de confirmação de conta, recuperação de senha e autorização parental. A aceitação da requisição pelo Brevo não garante a entrega na caixa de entrada; em caso de falha, não há provedor alternativo automático.
+
+No dashboard, a **Quotable API** fornece frases motivacionais em inglês e a **DeepL API** tenta traduzi-las para português do Brasil. Se a frase ou a tradução não estiver disponível, o sistema exibe uma frase local. A chave da DeepL é opcional; essas consultas não enviam dados pessoais dos estudantes.
+
 O diagrama abaixo representa as tabelas criadas pelas migrations:
 
 ```mermaid
@@ -121,7 +127,7 @@ Na tela de login, contas pendentes podem solicitar um novo link de confirmação
 
    O perfil padrão é `dev`. No primeiro início, o Flyway cria/valida o schema e a aplicação cria a conta administrativa configurada por `APP_ADMIN_EMAIL`, `APP_ADMIN_NOME` e `APP_ADMIN_DEV_SENHA`, caso ela ainda não exista. Alterar a senha no `.env` não redefine uma conta já criada.
 
-   Para confirmação de e-mail, recuperação de senha e autorização parental, configure a API de e-mails transacionais do Brevo. Crie uma chave de API e verifique um remetente na conta Brevo; configure `BREVO_API_KEY`, `BREVO_FROM` (endereço verificado), `APP_PUBLIC_BASE_URL` e, opcionalmente, `BREVO_FROM_NAME` (padrão: `Ritmo`). No Render, configure essas variáveis no ambiente do serviço. Não inclua a chave no repositório. Os links enviados apontam para `APP_PUBLIC_BASE_URL`. A aplicação aguarda o aceite da API; isso não garante a entrega na caixa de entrada. Em caso de falha, tente novamente; não há provedor alternativo automático.
+   Para confirmação de e-mail, recuperação de senha e autorização parental, configure a API de e-mails transacionais do Brevo. Crie uma chave de API e verifique um remetente na conta Brevo; configure `BREVO_API_KEY`, `BREVO_FROM` (endereço verificado), `APP_PUBLIC_BASE_URL` e, opcionalmente, `BREVO_FROM_NAME` (padrão: `Ritmo`). No Render, configure essas variáveis no ambiente do serviço. Não inclua a chave no repositório. Os links enviados apontam para `APP_PUBLIC_BASE_URL`. A aplicação aguarda o aceite da API, o que não garante a entrega na caixa de entrada. Se o envio falhar, a operação retorna erro; não há provedor alternativo automático.
 
    **Para executar pelo IntelliJ IDEA**, o arquivo `.env` não é carregado automaticamente. Em **Run → Edit Configurations → Environment variables**, adicione `DEV_DB_URL`, `DEV_DB_USERNAME`, `DEV_DB_PASSWORD`, `APP_ADMIN_DEV_SENHA`, `EMAIL_ENCRYPTION_KEY`, `BREVO_API_KEY`, `BREVO_FROM` e `APP_PUBLIC_BASE_URL` com os valores do seu `.env` (e, opcionalmente, `BREVO_FROM_NAME`, `APP_ADMIN_EMAIL`, `APP_ADMIN_NOME` e `DEEPL_AUTH_KEY`). Guarde a `EMAIL_ENCRYPTION_KEY`: trocá-la torna ilegíveis os e-mails já gravados. Reinicie a aplicação após salvar a configuração.
 
